@@ -6,7 +6,7 @@ LIWA is a farm-to-camper marketplace for Liwa International Festival (11 Dec –
 
 Tatweer Hackathon, Edition 2 (Al Dhafra) · Track 2: Community
 
-**[Open the live prototype](https://dawit30.github.io/liwa-tatweer/)** · **[Watch the demo video](liwa-demo.mp4)**
+**[Open the live prototype](https://dawit30.github.io/liwa-tatweer/)** · **[Watch the demo video](liwa-demo.mov)**
 
 ---
 
@@ -15,7 +15,7 @@ Tatweer Hackathon, Edition 2 (Al Dhafra) · Track 2: Community
 | File | What it is |
 |---|---|
 | `index.html` | The clickable prototype: one self-contained file that opens in any browser |
-| `liwa-demo.mp4` | Demo video walking through the prototype |
+| `liwa-demo.mov` | Demo video walking through the prototype |
 | `README.md` | This description |
 
 ## How to use the prototype
