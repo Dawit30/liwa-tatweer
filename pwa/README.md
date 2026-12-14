@@ -27,6 +27,14 @@ Open it on your phone on the same Wi-Fi via the "Network" address that `npm star
 
 Other scripts: `npm run typecheck`, `npm run icons` (regenerates `public/icons/*.png` from the SVG in `scripts/generate-icons.mjs`).
 
+## Pickup hub dashboard
+
+`/hub` is for hub staff (tablet layout): today's and tomorrow's orders by farm, quantities to receive, "Mark ready", a pickup desk that scans the visitor's QR code (or takes the typed order ID), takes payment by card, NFC tap or cash and marks the order collected, and a daily summary of what each farm is owed (manual payout). Staff are added by hand:
+
+```sql
+insert into public.hub_staff (user_id) select id from auth.users where email = 'staff@example.com';
+```
+
 ## Supabase (auth + data)
 
 Visitors sign in with Supabase Auth (email + password; Google when `NEXT_PUBLIC_AUTH_GOOGLE=true`). Farmers never sign in here: `/farmer` links to the Telegram bot (`TELEGRAM_BOT_USERNAME`).
