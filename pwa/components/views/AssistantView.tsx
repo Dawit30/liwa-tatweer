@@ -7,7 +7,7 @@ import { arDigits, westDigits } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { IconBack, IconDots, IconMic, IconPause, IconPlay, IconPlus, IconSend, Use } from "@/components/Art";
 
-/* A simulated WhatsApp-style chat. Nothing is sent anywhere: replies are scripted (PRD §4). */
+/* A simulated farmer chat (preview of the Telegram bot). Nothing is sent anywhere: replies are scripted (PRD §4). */
 
 type Msg =
   | { id: number; from: "me"; kind: "voice"; secs: number }
