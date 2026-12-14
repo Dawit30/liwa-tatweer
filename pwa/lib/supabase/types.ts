@@ -52,8 +52,8 @@ export type Database = {
         Relationships: [Rel<"order_id", "orders">, Rel<"product_id", "products">];
       };
       orders: {
-        Row: { created_at: string; farm_id: string; id: string; notes: string | null; payment_method: Database["public"]["Enums"]["payment_method"]; payment_status: Database["public"]["Enums"]["payment_status"]; pickup_time: string | null; status: Database["public"]["Enums"]["order_status"]; total_amount: number; updated_at: string; visitor_id: string };
-        Insert: { created_at?: string; farm_id: string; id?: string; notes?: string | null; payment_method?: Database["public"]["Enums"]["payment_method"]; payment_status?: Database["public"]["Enums"]["payment_status"]; pickup_time?: string | null; status?: Database["public"]["Enums"]["order_status"]; total_amount?: number; updated_at?: string; visitor_id: string };
+        Row: { collected_at: string | null; contact_name: string | null; contact_phone: string | null; created_at: string; farm_id: string; id: string; notes: string | null; payment_method: Database["public"]["Enums"]["payment_method"]; payment_status: Database["public"]["Enums"]["payment_status"]; pickup_time: string | null; ref: string | null; status: Database["public"]["Enums"]["order_status"]; total_amount: number; updated_at: string; visitor_id: string };
+        Insert: { collected_at?: string | null; contact_name?: string | null; contact_phone?: string | null; created_at?: string; farm_id: string; id?: string; notes?: string | null; payment_method?: Database["public"]["Enums"]["payment_method"]; payment_status?: Database["public"]["Enums"]["payment_status"]; pickup_time?: string | null; ref?: string | null; status?: Database["public"]["Enums"]["order_status"]; total_amount?: number; updated_at?: string; visitor_id: string };
         Update: Partial<Database["public"]["Tables"]["orders"]["Insert"]>;
         Relationships: [Rel<"farm_id", "farms">, Rel<"visitor_id", "profiles">];
       };
@@ -85,9 +85,12 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       place_order: {
-        Args: { p_items: Json; p_notes?: string; p_payment?: Database["public"]["Enums"]["payment_method"]; p_pickup?: string };
+        Args: { p_items: Json; p_notes?: string; p_payment?: Database["public"]["Enums"]["payment_method"]; p_pickup?: string; p_ref?: string; p_name?: string; p_phone?: string };
         Returns: string[];
       };
+      is_hub_staff: { Args: Record<string, never>; Returns: boolean };
+      hub_mark_ready: { Args: { p_order: string }; Returns: undefined };
+      hub_collect: { Args: { p_ref: string; p_method: Database["public"]["Enums"]["payment_method"] }; Returns: number };
     };
     Enums: {
       booking_status: "pending" | "confirmed" | "cancelled" | "completed";

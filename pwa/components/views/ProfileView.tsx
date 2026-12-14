@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { getProfile, updateProfile } from "@/lib/db";
+import { isHubStaff } from "@/lib/hub";
 import { isUaeMobile, useStore } from "@/lib/store";
 import { supabase } from "@/lib/supabase/client";
 import { IconUser } from "@/components/Art";
@@ -13,6 +15,7 @@ export function ProfileView() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
+  const [staff, setStaff] = useState(false);
   const phoneOk = !phone.trim() || isUaeMobile(phone);
 
   useEffect(() => {
@@ -24,6 +27,7 @@ export function ProfileView() {
         setPhone(p?.phone ?? "");
       })
       .catch(() => showToast(t("syncErr")));
+    isHubStaff().then(setStaff, () => undefined);
   }, [userId, showToast, t]);
 
   async function save(e: FormEvent) {
@@ -68,6 +72,11 @@ export function ProfileView() {
           <LangToggle />
         </div>
         <button className="btn full" type="submit" disabled={busy || !phoneOk}>{t("save")}</button>
+        {staff && (
+          <Link href="/hub" className="btn green full">
+            {t("hubOpenDash")}
+          </Link>
+        )}
         <button className="btn ghost full" type="button" onClick={out} disabled={busy}>{t("signOut")}</button>
       </form>
     </main>

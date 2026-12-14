@@ -83,6 +83,8 @@ export interface Hub {
   area: L;
   hours: L;
   note: L;
+  /** Search text for map apps. No exact pin until the hub site is confirmed. */
+  mapsQuery: string;
 }
 
 export interface TimeSlot {
@@ -385,7 +387,10 @@ export const hub: Hub = {
   area: { en: "Near the camping area", ar: "بالقرب من منطقة التخييم" },
   hours: { en: "Open daily 10 am – 8 pm", ar: "يفتح يومياً ١٠ ص – ٨ م" },
   note: { en: "Liwa International Festival", ar: "مهرجان ليوا الدولي" },
+  mapsQuery: "Liwa International Festival, Al Dhafra, Abu Dhabi",
 };
+
+export const hubMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hub.mapsQuery)}`;
 
 export const timeSlots: TimeSlot[] = [
   { id: "today-16", day: { en: "Today", ar: "اليوم" }, time: { en: "4–6 pm", ar: "٤–٦ م" } },
@@ -408,6 +413,19 @@ export function unitPrice(product: Product, qty: number): number {
   let price = product.price;
   for (const tier of product.tiers) if (qty >= tier.min) price = tier.price;
   return price;
+}
+
+/**
+ * Pickup window for a slot id ("today-16" = 4–6 pm UAE time), counted from the
+ * day the order was placed (`from`, default now). Every slot lasts two hours.
+ */
+export function slotWindow(slotId: string, from: Date = new Date()): { start: Date; end: Date } | undefined {
+  const m = /^(today|tomorrow)-(\d{1,2})$/.exec(slotId);
+  if (!m) return undefined;
+  const gulf = new Date(from.getTime() + 4 * 3600_000);
+  gulf.setUTCDate(gulf.getUTCDate() + (m[1] === "tomorrow" ? 1 : 0));
+  const start = new Date(Date.UTC(gulf.getUTCFullYear(), gulf.getUTCMonth(), gulf.getUTCDate(), Number(m[2]) - 4));
+  return { start, end: new Date(start.getTime() + 2 * 3600_000) };
 }
 
 /** Most a single order may contain of a product. */
