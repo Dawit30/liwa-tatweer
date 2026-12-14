@@ -31,12 +31,12 @@ Other scripts: `npm run typecheck`, `npm run icons` (regenerates `public/icons/*
 
 Farmers list products through the bot; the webhook is `app/api/telegram/route.ts`, the flow is in `lib/telegram/`.
 
-Flow: `/start` → choose English or العربية → short intro → farm name (first time only) → send a product photo (caption can add price or quantity) → Claude reads the photo and writes a draft (name EN/AR, description, category, unit, suggested price) → **Yes** publishes it, **No** discards it, **Edit** changes any field. Nothing is published without Yes, price and quantity must be set first, and organic or certification wording is stripped. `/language`, `/cancel` and `/help` work at any time. A farmer record created in advance can be linked with `t.me/<bot>?start=<link_token>`.
+Flow: `/start` → choose English or العربية → short intro → farm name (first time only) → send a product photo (caption can add price or quantity) → Gemini reads the photo and writes a draft (name EN/AR, description, category, unit, suggested price) → **Yes** publishes it, **No** discards it, **Edit** changes any field. Nothing is published without Yes, price and quantity must be set first, and organic or certification wording is stripped. `/language`, `/cancel` and `/help` work at any time. A farmer record created in advance can be linked with `t.me/<bot>?start=<link_token>`.
 
 Setup:
 
 1. Create the bot with @BotFather and put its username in `TELEGRAM_BOT_USERNAME`.
-2. Set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY` and `ANTHROPIC_API_KEY` in Vercel (see `.env.example`), then redeploy.
+2. Set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY` and `GEMINI_API_KEY` (from [Google AI Studio](https://aistudio.google.com/apikey)) in Vercel (see `.env.example`), then redeploy.
 3. Apply `supabase/migrations/20261214000004_telegram_bot.sql` (bot state table + public `product-images` bucket).
 4. Point Telegram at the deployment once:
 
@@ -51,7 +51,7 @@ Check it with `curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getWebhookI
 
 ### Voice notes
 
-Farmers can also send a voice note (up to 2 minutes). ElevenLabs Scribe turns it into text (`lib/telegram/stt.ts`), the bot shows what it heard, and Claude decides what the farmer wants:
+Farmers can also send a voice note (up to 2 minutes). ElevenLabs Scribe turns it into text (`lib/telegram/stt.ts`), the bot shows what it heard, and Gemini decides what the farmer wants:
 
 - **New listing** ("I have 20 kg of Khalas dates at 40 dirhams a kilo"): the same draft and Yes / No / Edit read-back as a photo. A photo can be sent before tapping Yes; without one the product is published with no image.
 - **Stock update** ("I have another 10 kg", "the honey is sold out", "dates are available again"): matched to one of the farm's products and read back ("Add 10 kg of Khalas dates (new total 30 kg). Is this correct?"). Nothing changes until Yes. If a number or product isn't clear, the bot asks instead of guessing.
