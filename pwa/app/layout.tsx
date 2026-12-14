@@ -1,0 +1,47 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import { AppShell } from "@/components/AppShell";
+import { SvgSymbols } from "@/components/Art";
+import { StoreProvider } from "@/lib/store";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: { default: "LIWA · Farm to camp", template: "%s · LIWA" },
+  description: "Pre-order dates, honey and greens from small Al Dhafra farms and collect them at the LIWA Pickup Hub during Liwa International Festival.",
+  applicationName: "LIWA",
+  appleWebApp: { capable: true, title: "LIWA", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#FAF7F1",
+};
+
+// Applies the saved language before first paint, so Arabic users don't see an LTR flash.
+const langScript = `try{var l=localStorage.getItem("liwa:lang");if(l==="ar"){document.documentElement.lang="ar";document.documentElement.dir="rtl"}}catch(e){}`;
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" dir="ltr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: langScript }} />
+      </head>
+      <body>
+        <SvgSymbols />
+        <StoreProvider>
+          <AppShell>{children}</AppShell>
+        </StoreProvider>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,142 @@
+"use client";
+
+import Link from "next/link";
+import { FESTIVAL, farms, products } from "@/lib/data";
+import { num } from "@/lib/i18n";
+import { useStore } from "@/lib/store";
+import { HeroScene, IconArrow, IconCalendarStrip, IconChevron, Use } from "@/components/Art";
+import { CartButton, FarmCard, LangToggle, ProductCard, SampleTag } from "@/components/ui";
+
+export default function HomePage() {
+  const { t, tr, lang } = useStore();
+  const popular = products.filter((p) => p.popular);
+
+  return (
+    <main className="page">
+      <header className="hbar">
+        <Link href="/" className="logo" aria-label="LIWA">
+          <Use id="palm" width={26} height={30} style={{ color: "var(--green)" }} />
+          LIWA
+        </Link>
+        <div className="row">
+          <SampleTag />
+          <LangToggle />
+          <CartButton />
+        </div>
+      </header>
+
+      <section className="hero">
+        <div className="hero-txt">
+          <p className="eyebrow">{t("eyebrow")}</p>
+          <h1>{t("heroTitle")}</h1>
+          <div className="hero-ctas">
+            <Link href="/farms" className="btn">
+              {t("exploreFarms")}
+              <IconArrow />
+            </Link>
+            <Link href="/farms?filter=now" className="btn ghost">
+              {t("seeAvailable")}
+            </Link>
+          </div>
+        </div>
+        <HeroScene />
+      </section>
+
+      <div className="strip">
+        <IconCalendarStrip />
+        <div style={{ flex: 1 }}>
+          <b>{tr(FESTIVAL.dates)}</b>
+          <small>
+            {tr(FESTIVAL.name)} · {t("hubOpen")}
+          </small>
+        </div>
+      </div>
+
+      <section className="sec">
+        <h3 className="pad">{t("howItWorks")}</h3>
+        <div className="steps">
+          <div className="step">
+            <div className="ic">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3E6B48" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 5h2l2 10h10l2-7H7" />
+                <circle cx="10" cy="19" r="1.5" />
+                <circle cx="17" cy="19" r="1.5" />
+              </svg>
+            </div>
+            <div>
+              <b><span>{num(1, lang)}</span>{t("step1")}</b>
+              <p>{t("step1p")}</p>
+            </div>
+          </div>
+          <div className="step">
+            <div className="ic">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#BF6440" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 10l9-6 9 6v10H3z" />
+                <path d="M9 20v-6h6v6" />
+              </svg>
+            </div>
+            <div>
+              <b><span>{num(2, lang)}</span>{t("step2")}</b>
+              <p>{t("step2p")}</p>
+            </div>
+          </div>
+          <div className="step">
+            <div className="ic">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3E6B48" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" />
+              </svg>
+            </div>
+            <div>
+              <b><span>{num(3, lang)}</span>{t("step3")}</b>
+              <p>{t("step3p")}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="pad row between" style={{ marginBottom: 12 }}>
+          <h3 style={{ margin: 0 }}>{t("featuredFarms")}</h3>
+          <Link href="/farms" className="linkish">
+            {t("seeAll")} <IconChevron size={14} color="currentColor" />
+          </Link>
+        </div>
+        <div className="hscroll">
+          {farms.map((f) => (
+            <FarmCard key={f.id} farm={f} />
+          ))}
+        </div>
+      </section>
+
+      <section className="sec pad">
+        <h3>{t("popularProducts")}</h3>
+        <div className="grid">
+          {popular.map((p) => (
+            <ProductCard key={p.id} product={p} showFarm />
+          ))}
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="farmer-cta">
+          <div className="av">
+            <Use id="palm" width={26} height={32} style={{ color: "#F2E8D8" }} />
+          </div>
+          <div style={{ flex: 1 }}>
+            <h4>{t("areYouFarmer")}</h4>
+            <p>{t("farmerCta")}</p>
+            <Link href="/assistant" className="linkish">
+              {t("tryAssistant")} <IconChevron size={14} color="currentColor" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <p className="tagline">
+        {t("tagline1")}
+        <br />
+        {t("tagline2")}
+      </p>
+    </main>
+  );
+}
