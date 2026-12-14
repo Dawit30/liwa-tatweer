@@ -52,8 +52,8 @@ export type Database = {
         Relationships: [Rel<"order_id", "orders">, Rel<"product_id", "products">];
       };
       orders: {
-        Row: { collected_at: string | null; contact_name: string | null; contact_phone: string | null; created_at: string; farm_id: string; id: string; notes: string | null; payment_method: Database["public"]["Enums"]["payment_method"]; payment_status: Database["public"]["Enums"]["payment_status"]; pickup_time: string | null; ref: string | null; status: Database["public"]["Enums"]["order_status"]; total_amount: number; updated_at: string; visitor_id: string };
-        Insert: { collected_at?: string | null; contact_name?: string | null; contact_phone?: string | null; created_at?: string; farm_id: string; id?: string; notes?: string | null; payment_method?: Database["public"]["Enums"]["payment_method"]; payment_status?: Database["public"]["Enums"]["payment_status"]; pickup_time?: string | null; ref?: string | null; status?: Database["public"]["Enums"]["order_status"]; total_amount?: number; updated_at?: string; visitor_id: string };
+        Row: { collected_at: string | null; contact_name: string | null; contact_phone: string | null; created_at: string; farm_id: string; farmer_notified_at: string | null; id: string; notes: string | null; payment_method: Database["public"]["Enums"]["payment_method"]; payment_status: Database["public"]["Enums"]["payment_status"]; pickup_time: string | null; ref: string | null; status: Database["public"]["Enums"]["order_status"]; total_amount: number; updated_at: string; visitor_id: string };
+        Insert: { collected_at?: string | null; contact_name?: string | null; contact_phone?: string | null; created_at?: string; farm_id: string; farmer_notified_at?: string | null; id?: string; notes?: string | null; payment_method?: Database["public"]["Enums"]["payment_method"]; payment_status?: Database["public"]["Enums"]["payment_status"]; pickup_time?: string | null; ref?: string | null; status?: Database["public"]["Enums"]["order_status"]; total_amount?: number; updated_at?: string; visitor_id: string };
         Update: Partial<Database["public"]["Tables"]["orders"]["Insert"]>;
         Relationships: [Rel<"farm_id", "farms">, Rel<"visitor_id", "profiles">];
       };
@@ -80,6 +80,12 @@ export type Database = {
         Insert: { capacity: number; created_at?: string; end_time: string; farm_id: string; id?: string; is_active?: boolean; price_per_person?: number; start_time: string; updated_at?: string };
         Update: Partial<Database["public"]["Tables"]["visit_slots"]["Insert"]>;
         Relationships: [Rel<"farm_id", "farms">];
+      };
+      telegram_sessions: {
+        Row: { chat_id: number; created_at: string; draft: Json | null; farmer_id: string | null; language: string | null; step: string; updated_at: string };
+        Insert: { chat_id: number; created_at?: string; draft?: Json | null; farmer_id?: string | null; language?: string | null; step?: string; updated_at?: string };
+        Update: Partial<Database["public"]["Tables"]["telegram_sessions"]["Insert"]>;
+        Relationships: [Rel<"farmer_id", "farmers">];
       };
     };
     Views: { [_ in never]: never };
