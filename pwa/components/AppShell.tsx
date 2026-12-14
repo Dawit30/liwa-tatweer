@@ -7,8 +7,8 @@ import { onPop, onRouteChange } from "@/lib/nav";
 import { useStore } from "@/lib/store";
 import { IconChat, IconFarms, IconHome, IconOrders, IconUser } from "./Art";
 
-/** Entry screens (landing, farmer hand-off, sign-in) have no bottom navigation. */
-const ENTRY = /^\/(welcome|farmer|auth)(\/|$)/;
+/** Entry screens (landing, farmer hand-off, sign-in) and the hub dashboard have no bottom navigation. */
+const ENTRY = /^\/(welcome|farmer|auth|hub)(\/|$)/;
 
 function BottomNav({ pathname }: { pathname: string }) {
   const { t, orders, hydrated } = useStore();
@@ -51,6 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const first = useRef(true);
   const chat = pathname.startsWith("/assistant");
   const noNav = chat || ENTRY.test(pathname);
+  const wide = pathname.startsWith("/hub"); // tablet layout for hub staff
 
   useEffect(() => {
     window.addEventListener("popstate", onPop);
@@ -66,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className={`device${chat ? " dark" : ""}`} lang={lang}>
+      <div className={`device${chat ? " dark" : ""}${wide ? " wide" : ""}`} lang={lang}>
         <div className="status" aria-hidden="true">
           <span>9:41</span>
           <i>
@@ -83,7 +84,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </svg>
           </i>
         </div>
-        <div className={`scroller${noNav ? " no-nav" : ""}`} ref={scroller} id="main">
+        <div className={`scroller${noNav && !wide ? " no-nav" : ""}`} ref={scroller} id="main">
           {children}
         </div>
         {!noNav && <BottomNav pathname={pathname} />}

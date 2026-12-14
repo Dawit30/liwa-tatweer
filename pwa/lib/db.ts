@@ -58,16 +58,23 @@ export interface PlaceOrderInput {
   payment: Enums<"payment_method">;
   pickup?: Date;
   notes?: string;
+  /** Visitor-facing order id (LW-…), the value in the pickup QR code. */
+  ref: string;
+  name: string;
+  phone: string;
 }
 
 /** Creates one pending order per farm in a single transaction; prices are set by the database. */
-export async function placeOrder({ items, payment, pickup, notes }: PlaceOrderInput): Promise<string[]> {
+export async function placeOrder({ items, payment, pickup, notes, ref, name, phone }: PlaceOrderInput): Promise<string[]> {
   return check(
     await supabase().rpc("place_order", {
       p_items: items,
       p_payment: payment,
       p_pickup: pickup?.toISOString(),
       p_notes: notes,
+      p_ref: ref,
+      p_name: name,
+      p_phone: phone,
     }),
   );
 }
@@ -76,4 +83,11 @@ export async function placeOrder({ items, payment, pickup, notes }: PlaceOrderIn
 export async function cancelOrder(orderId: string) {
   const rows = check(await supabase().from("orders").update({ status: "cancelled" }).eq("id", orderId).select("id"));
   if (!rows.length) throw new Error("Only pending orders can be cancelled");
+}
+
+export type OrderStatus = Enums<"order_status">;
+
+/** Live status of the farm orders behind one checkout ref (RLS: own orders only). */
+export async function getOrderStatuses(ref: string): Promise<{ status: OrderStatus; payment_status: Enums<"payment_status"> }[]> {
+  return check(await supabase().from("orders").select("status, payment_status").eq("ref", ref));
 }

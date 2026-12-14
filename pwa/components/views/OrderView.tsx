@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import QRCode from "qrcode";
 import { useEffect, useState, type CSSProperties } from "react";
-import { bundle, getFarm, getSlot, hub } from "@/lib/data";
+import { bundle, getFarm, getSlot, hub, hubMapsUrl, slotWindow } from "@/lib/data";
+import { getOrderStatuses, type OrderStatus } from "@/lib/db";
 import { money, num, type DictKey } from "@/lib/i18n";
 import { STATUS_COUNT, useStore } from "@/lib/store";
 import { IconCheck, IconHome, Use } from "@/components/Art";
@@ -26,11 +27,73 @@ function QrCode({ value }: { value: string }) {
   return <div className="qrcode" role="img" aria-label={`QR code ${value}`} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
+const STEP_OF: Record<Exclude<OrderStatus, "cancelled">, number> = { pending: 0, confirmed: 1, ready: 2, completed: 3 };
+
+/** Status of the farm orders saved in the database for this ref, or null if there are none (e.g. Camp Box only). */
+function useLiveStatus(ref: string | undefined) {
+  const [live, setLive] = useState<{ step: number; cancelled: "none" | "some" | "all"; paid: boolean } | null>(null);
+  useEffect(() => {
+    if (!ref) return;
+    let alive = true;
+    const load = () =>
+      getOrderStatuses(ref)
+        .then((rows) => {
+          if (!alive || !rows.length) return;
+          const open = rows.filter((r) => r.status !== "cancelled");
+          setLive({
+            step: open.length ? Math.min(...open.map((r) => STEP_OF[r.status as keyof typeof STEP_OF])) : 0,
+            cancelled: open.length === rows.length ? "none" : open.length ? "some" : "all",
+            paid: open.length > 0 && open.every((r) => r.payment_status === "paid"),
+          });
+        })
+        .catch(() => {}); // offline or signed out: keep the saved copy
+    load();
+    window.addEventListener("focus", load);
+    return () => {
+      alive = false;
+      window.removeEventListener("focus", load);
+    };
+  }, [ref]);
+  return live;
+}
+
+const icsDate = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+
+/** Downloads a one-event .ics file; phones offer to add it to the calendar. */
+function downloadIcs(ref: string, title: string, place: string, start: Date, end: Date) {
+  const esc = (v: string) => v.replace(/[\\;,]/g, (c) => `\\${c}`);
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//LIWA//Pickup//EN",
+    "BEGIN:VEVENT",
+    `UID:${ref}@liwa`,
+    `DTSTAMP:${icsDate(new Date())}`,
+    `DTSTART:${icsDate(start)}`,
+    `DTEND:${icsDate(end)}`,
+    `SUMMARY:${esc(`${title} ${ref}`)}`,
+    `LOCATION:${esc(place)}`,
+    `DESCRIPTION:${esc(`${ref} · ${location.origin}/orders/${ref}`)}`,
+    "BEGIN:VALARM",
+    "TRIGGER:-PT30M",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${esc(title)}`,
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: `liwa-${ref}.ics` });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function OrderView() {
   const pathname = usePathname() || "";
   const id = decodeURIComponent(pathname.split("/")[2] ?? "");
   const { t, tr, lang, orders, hydrated, advanceOrder } = useStore();
   const order = orders.find((o) => o.id === id);
+  const live = useLiveStatus(order?.id);
 
   const topbar = (
     <div className="topbar">
@@ -60,11 +123,15 @@ export function OrderView() {
     );
 
   const slot = getSlot(order.slotId);
-  const done = order.status >= STATUS_COUNT - 1;
-  const payLabel = order.payment === "online" ? t("paidOnline") : done ? t("paidHub") : t("toPayHub");
+  const window_ = slotWindow(order.slotId, new Date(order.createdAt));
+  // The database wins when it has this order; the saved copy (and the demo button) covers the rest.
+  const status = live ? live.step : order.status;
+  const cancelled = live?.cancelled === "all";
+  const done = !cancelled && status >= STATUS_COUNT - 1;
+  const payLabel = order.payment === "online" ? t("paidOnline") : done || live?.paid ? t("paidHub") : t("toPayHub");
   const payStyle: CSSProperties | undefined = order.payment === "hub" && !done ? { background: "var(--terra2)", color: "var(--terra)" } : undefined;
   // Steps up to the current status are done; the next one is in progress.
-  const progress = `${(Math.min(order.status + 1, STATUS_COUNT - 1) / (STATUS_COUNT - 1)) * 75}%`;
+  const progress = `${(Math.min(status + 1, STATUS_COUNT - 1) / (STATUS_COUNT - 1)) * 75}%`;
 
   return (
     <main className="page">
@@ -75,9 +142,9 @@ export function OrderView() {
             <path d="M5 12l5 5 9-10" />
           </svg>
         </div>
-        <h2 style={{ fontSize: 25 }}>{done ? t("allDone") : t("orderPlaced")}</h2>
+        <h2 style={{ fontSize: 25 }}>{cancelled ? t("orderCancelled") : done ? t("allDone") : t("orderPlaced")}</h2>
         <p className="muted" style={{ fontSize: 13.5, marginTop: 4 }}>
-          {t("showCode")}
+          {cancelled ? t("orderCancelledP") : live?.cancelled === "some" ? t("partCancelled") : t("showCode")}
         </p>
       </div>
 
@@ -103,7 +170,14 @@ export function OrderView() {
           </div>
           <div className="drow">
             <span>{t("time")}</span>
-            <b>{slot ? `${tr(slot.day)}, ${tr(slot.time)}` : "—"}</b>
+            <b>
+              {slot ? `${tr(slot.day)}, ${tr(slot.time)}` : "—"}
+              {window_ && (
+                <small className="muted" style={{ display: "block", fontWeight: 500 }}>
+                  {window_.start.toLocaleDateString(lang === "ar" ? "ar-AE" : "en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Dubai" })}
+                </small>
+              )}
+            </b>
           </div>
           <div className="drow">
             <span>{t("total")}</span>
@@ -117,13 +191,30 @@ export function OrderView() {
           </div>
         </div>
 
+        {!cancelled && (
+          <div className="row" style={{ gap: 10, marginTop: 12 }}>
+            {window_ && !done && (
+              <button
+                className="btn ghost sm"
+                style={{ flex: 1 }}
+                onClick={() => downloadIcs(order.id, t("calTitle"), `${hub.name.en}, ${hub.mapsQuery}`, window_.start, window_.end)}
+              >
+                {t("addCalendar")}
+              </button>
+            )}
+            <a className="btn ghost sm" style={{ flex: 1 }} href={hubMapsUrl} target="_blank" rel="noopener noreferrer">
+              {t("openMaps")}
+            </a>
+          </div>
+        )}
+
         <div className="card" style={{ marginTop: 14, padding: "16px 10px 14px" }}>
           <b className="label" style={{ paddingInlineStart: 6 }}>
             {t("orderStatus")}
           </b>
           <div className="track" style={{ marginTop: 14, ["--p" as string]: progress } as CSSProperties}>
             {STEPS.map((key, i) => {
-              const cls = i <= order.status ? "tk done" : i === order.status + 1 ? "tk now" : "tk";
+              const cls = cancelled ? "tk" : i <= status ? "tk done" : i === status + 1 ? "tk now" : "tk";
               return (
                 <div key={key} className={cls}>
                   <i>{cls === "tk done" && <IconCheck size={12} color="#fff" />}</i>
@@ -132,12 +223,18 @@ export function OrderView() {
               );
             })}
           </div>
-          <div style={{ padding: "16px 6px 0" }}>
-            <button className="btn ghost full sm" onClick={() => advanceOrder(order.id)} disabled={done}>
-              {done ? t("allDone") : t("simulateNext")}
-            </button>
-            <p className="demo-note">{t("demoOnly")}</p>
-          </div>
+          {live ? (
+            <p className="demo-note" style={{ padding: "12px 6px 0" }}>
+              {t("liveStatus")}
+            </p>
+          ) : (
+            <div style={{ padding: "16px 6px 0" }}>
+              <button className="btn ghost full sm" onClick={() => advanceOrder(order.id)} disabled={done}>
+                {done ? t("allDone") : t("simulateNext")}
+              </button>
+              <p className="demo-note">{t("demoOnly")}</p>
+            </div>
+          )}
         </div>
 
         <div className="card" style={{ marginTop: 14, padding: "4px 16px" }}>

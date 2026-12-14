@@ -426,3 +426,28 @@ html[dir="rtl"] .role-card > svg:last-child { transform: scaleX(-1); }
 .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; margin-top: 14px; }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .switch { text-align: center; font-size: 13.5px; margin-top: 16px; }
+
+/* ---------- hub staff dashboard (tablet) ---------- */
+.device.wide { width: min(1024px, calc(100vw - 40px)); border-radius: 28px; }
+@media (max-width: 520px), (display-mode: standalone) { .device.wide { width: 100%; border-radius: 0; } }
+.hub { padding-bottom: 30px; }
+.hub .search { margin: 0; }
+.hub-bar { flex-wrap: wrap; gap: 10px; }
+.hub-farm { padding: 14px 16px; margin-bottom: 12px; }
+.hub-farm h3 { font-size: 18px; margin-bottom: 4px; }
+.hub-order { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 6px; }
+.hub-order:first-of-type { border-top: 0; }
+.hub-meta { font-size: 12.5px; }
+.hub-items { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13.5px; color: var(--olive); }
+.st.ok { background: var(--green2); color: var(--green); }
+.st.done { background: var(--olive); color: #fff; }
+.st.off { background: #EEE; color: #777; }
+.sheet-bg { position: absolute; inset: 0; z-index: 8; background: rgba(30, 30, 20, .45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--bg); width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 18px 20px 28px; animation: enter .25s ease; }
+.sheet h3 { font-size: 20px; }
+.scanner { position: relative; margin-top: 10px; border-radius: 18px; overflow: hidden; background: #22261c; aspect-ratio: 4 / 3; }
+.scanner video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scanner i { position: absolute; inset: 18% 26%; border: 3px solid rgba(255, 255, 255, .85); border-radius: 18px; }
+.hub-alert { background: #FDE7E1; border: 1.5px solid var(--danger); color: var(--danger); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+.hub-alert p { font-size: 13px; margin-top: 2px; }
+.hub-pay { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
