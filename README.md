@@ -10,6 +10,12 @@ Tatweer Hackathon, Edition 2 (Al Dhafra) · Track 2: Community
 
 ---
 
+## The app (Next.js PWA)
+
+The installable LIWA app lives in [`pwa/`](pwa/): a Next.js + TypeScript Progressive Web App built from this prototype. See [`pwa/README.md`](pwa/README.md) to run it locally, deploy it to Vercel (set the project's **Root Directory** to `pwa`) and install it on a phone.
+
+---
+
 ## What's in this repository
 
 | File | What it is |
