@@ -12,6 +12,7 @@ Needs Node.js 20.9 or newer.
 
 ```bash
 npm install
+cp .env.example .env.local   # Supabase URL + publishable key, Telegram bot username
 npm run dev          # http://localhost:3000 (no service worker in dev)
 ```
 
@@ -26,10 +27,21 @@ Open it on your phone on the same Wi-Fi via the "Network" address that `npm star
 
 Other scripts: `npm run typecheck`, `npm run icons` (regenerates `public/icons/*.png` from the SVG in `scripts/generate-icons.mjs`).
 
+## Supabase (auth + data)
+
+Visitors sign in with Supabase Auth (email + password; Google when `NEXT_PUBLIC_AUTH_GOOGLE=true`). Farmers never sign in here: `/farmer` links to the Telegram bot (`TELEGRAM_BOT_USERNAME`).
+
+- `proxy.ts` refreshes the session and guards routes: signed-out visitors go to `/welcome` (or `/farmer` if they last chose Farmer), deep links go to `/auth?next=…`. The remembered role is a routing hint only.
+- `supabase/migrations/` holds the schema, RLS and the `place_order` RPC; `supabase/seed.sql` mirrors `lib/data.ts` (regenerate with `node scripts/generate-seed.mjs`).
+- `lib/db.ts` is the visitor data layer (profile, followed farms, checkout, cancel). Checkout writes one pending order per farm; prices and totals are set by the database, never the client.
+- The catalogue screens still read `lib/data.ts`; the DB rows match them by `slug`.
+
+One-time setup in the Supabase dashboard (Authentication → URL Configuration): set **Site URL** to the deployed URL and add `http://localhost:3000/**` and `https://<your-app>.vercel.app/**` to **Redirect URLs**, or confirmation and reset links will point to the wrong place.
+
 ## Deploy to Vercel
 
 1. Push this folder to a GitHub repository.
-2. In Vercel choose **Add New → Project**, import the repository and keep the defaults (framework: Next.js, build: `npm run build`). No environment variables are needed.
+2. In Vercel choose **Add New → Project**, import the repository and set **Root Directory** to `pwa`, and add the variables from `.env.example` under **Environment Variables** (they are read at build time, so redeploy after changing them).
 3. Click **Deploy**. Every push to the main branch redeploys.
 
 Or from a terminal: `npm i -g vercel`, then `vercel` (preview) and `vercel --prod`.

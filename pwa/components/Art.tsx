@@ -250,6 +250,7 @@ export const IconArrow = ({ size = 16, color = "#fff" }: IconProps) => stroke(si
 export const IconCart = ({ size = 20, color }: IconProps) =>
   stroke(size, <><path d="M3 4h2.5l2.2 11h10.6l2.2-7.5H6.6" /><circle cx="9.5" cy="19.5" r="1.4" /><circle cx="17" cy="19.5" r="1.4" /></>, 1.9, color);
 export const IconHome = ({ size = 22, color }: IconProps) => stroke(size, <><path d="M3 11l9-7 9 7v9H3z" /><path d="M9.5 20v-5.5h5V20" /></>, 1.9, color);
+export const IconUser = ({ size = 22, color }: IconProps) => stroke(size, <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></>, 1.9, color);
 export const IconFarms = ({ size = 22, color }: IconProps) =>
   stroke(size, <><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></>, 1.9, color);
 export const IconOrders = ({ size = 22, color }: IconProps) =>
