@@ -8,7 +8,7 @@
  * - Other same-origin GETs (icons, manifest): stale-while-revalidate.
  */
 
-const VERSION = "liwa-v1";
+const VERSION = "liwa-v2";
 const PAGES = `${VERSION}-pages`;
 const STATIC = `${VERSION}-static`;
 const RSC = `${VERSION}-rsc`;
@@ -25,7 +25,8 @@ async function precache() {
     pages.map(async (url) => {
       try {
         const r = await fetch(url, { cache: "no-store", credentials: "same-origin" });
-        if (!r.ok && r.status !== 404) return;
+        // A redirect means the page needs a session we don't have yet (proxy.ts): don't store the target under this URL.
+        if (r.redirected || (!r.ok && r.status !== 404)) return;
         const html = await r.clone().text();
         for (const m of html.matchAll(ASSETS_RE)) statics.add(m[0]);
         await pageCache.put(url, r);
@@ -72,7 +73,8 @@ async function networkFirstPage(req) {
   const url = new URL(req.url);
   try {
     const res = await fetch(req);
-    if (res.ok) cache.put(url.pathname, res.clone());
+    // Auth callbacks are one-time links; redirects are session-dependent. Neither belongs in the cache.
+    if (res.ok && !res.redirected && !url.pathname.startsWith("/auth/")) cache.put(url.pathname, res.clone());
     return res;
   } catch {
     // Pages are stored by path, so /farms?filter=honey is answered by the saved /farms.

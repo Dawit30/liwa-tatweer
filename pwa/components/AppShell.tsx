@@ -5,7 +5,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { onPop, onRouteChange } from "@/lib/nav";
 import { useStore } from "@/lib/store";
-import { IconChat, IconFarms, IconHome, IconOrders } from "./Art";
+import { IconChat, IconFarms, IconHome, IconOrders, IconUser } from "./Art";
+
+/** Entry screens (landing, farmer hand-off, sign-in) have no bottom navigation. */
+const ENTRY = /^\/(welcome|farmer|auth)(\/|$)/;
 
 function BottomNav({ pathname }: { pathname: string }) {
   const { t, orders, hydrated } = useStore();
@@ -14,6 +17,7 @@ function BottomNav({ pathname }: { pathname: string }) {
     { href: "/farms", label: t("navFarms"), icon: IconFarms, active: pathname.startsWith("/farms") || pathname.startsWith("/products") },
     { href: "/orders", label: t("navOrders"), icon: IconOrders, active: pathname.startsWith("/orders"), dot: hydrated && orders.some((o) => o.status < 3) },
     { href: "/assistant", label: t("navFarmer"), icon: IconChat, active: pathname.startsWith("/assistant") },
+    { href: "/profile", label: t("navProfile"), icon: IconUser, active: pathname.startsWith("/profile") },
   ];
   return (
     <nav className="bottomnav" aria-label="Main">
@@ -46,6 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null);
   const first = useRef(true);
   const chat = pathname.startsWith("/assistant");
+  const noNav = chat || ENTRY.test(pathname);
 
   useEffect(() => {
     window.addEventListener("popstate", onPop);
@@ -78,10 +83,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </svg>
           </i>
         </div>
-        <div className={`scroller${chat ? " no-nav" : ""}`} ref={scroller} id="main">
+        <div className={`scroller${noNav ? " no-nav" : ""}`} ref={scroller} id="main">
           {children}
         </div>
-        {!chat && <BottomNav pathname={pathname} />}
+        {!noNav && <BottomNav pathname={pathname} />}
         {toast && (
           <div className="toast" role="status">
             {toast}

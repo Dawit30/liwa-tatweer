@@ -11,6 +11,10 @@ export function GET() {
     "/orders",
     "/assistant",
     "/offline",
+    "/welcome",
+    "/farmer",
+    "/auth",
+    "/profile",
     // Any order page works as a shell for every order while offline.
     "/orders/offline-shell",
     ...farms.map((f) => `/farms/${f.id}`),

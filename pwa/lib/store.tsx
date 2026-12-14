@@ -2,7 +2,9 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { bundle, getProduct, maxQty, unitPrice, type L, type Lang } from "./data";
+import * as db from "./db";
 import { dict, westDigits, type DictKey } from "./i18n";
+import { supabase } from "./supabase/client";
 
 /* ---------- types ---------- */
 
@@ -89,6 +91,15 @@ function makeOrderId() {
   return `LW-${yy}${mm}-${rand}`;
 }
 
+/** Start of a pickup slot ("today-16", "tomorrow-10") in Gulf time (UTC+4, no DST). */
+function slotStart(slotId: string): Date | undefined {
+  const m = /^(today|tomorrow)-(\d{1,2})$/.exec(slotId);
+  if (!m) return undefined;
+  const gulf = new Date(Date.now() + 4 * 3600_000);
+  gulf.setUTCDate(gulf.getUTCDate() + (m[1] === "tomorrow" ? 1 : 0));
+  return new Date(Date.UTC(gulf.getUTCFullYear(), gulf.getUTCMonth(), gulf.getUTCDate(), Number(m[2]) - 4));
+}
+
 function load(): Persisted {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -114,6 +125,9 @@ function load(): Persisted {
 
 interface Store extends Persisted {
   hydrated: boolean;
+  /** Signed-in visitor, or null. Permissions come from this session + RLS, never from local state. */
+  userId: string | null;
+  signOut: () => Promise<void>;
   t: (key: DictKey) => string;
   /** Picks the current-language string from bilingual data. */
   tr: (value: L) => string;
@@ -123,7 +137,8 @@ interface Store extends Persisted {
   setBundleQty: (qty: number) => void;
   clearCart: () => void;
   toggleFollow: (farmId: string) => void;
-  placeOrder: (input: { name: string; phone: string; slotId: string; payment: PaymentMethod }) => Order;
+  /** Saves the order to Supabase, then locally. Throws (and keeps the cart) if the server refuses. */
+  placeOrder: (input: { name: string; phone: string; slotId: string; payment: PaymentMethod }) => Promise<Order>;
   advanceOrder: (id: string) => void;
   toast: string | null;
   showToast: (msg: string) => void;
@@ -134,6 +149,7 @@ const StoreContext = createContext<Store | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<Persisted>(EMPTY);
   const [hydrated, setHydrated] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -141,6 +157,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setState(load());
     setHydrated(true);
+  }, []);
+
+  // Follow the auth session; the server copy of followed farms wins over this device's.
+  useEffect(() => {
+    let current: string | null = null;
+    const { data } = supabase().auth.onAuthStateChange((_event, session) => {
+      const id = session?.user.id ?? null;
+      if (id === current) return;
+      current = id;
+      setUserId(id);
+      // Deferred: Supabase must not be awaited inside this callback.
+      if (id) setTimeout(() => db.getFollowedSlugs().then((follows) => setState((s) => ({ ...s, follows }))).catch(() => undefined));
+    });
+    return () => data.subscription.unsubscribe();
   }, []);
 
   // Persist every change after loading.
@@ -164,7 +194,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const t = useCallback((key: DictKey) => dict[key][state.lang], [state.lang]);
   const tr = useCallback((value: L) => value[state.lang], [state.lang]);
 
-  const setLang = useCallback((lang: Lang) => setState((s) => ({ ...s, lang })), []);
+  const setLang = useCallback(
+    (lang: Lang) => {
+      setState((s) => ({ ...s, lang }));
+      if (userId) db.updateProfile(userId, { preferred_language: lang }).catch(() => undefined);
+    },
+    [userId],
+  );
 
   const setLine = useCallback((productId: string, qty: number) => {
     const p = getProduct(productId);
@@ -192,17 +228,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const clearCart = useCallback(() => setState((s) => ({ ...s, cart: EMPTY.cart })), []);
 
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2400);
+  }, []);
+
+  // Optimistic: flip locally, save to Supabase, flip back if that fails.
   const toggleFollow = useCallback(
-    (farmId: string) =>
-      setState((s) => ({
-        ...s,
-        follows: s.follows.includes(farmId) ? s.follows.filter((f) => f !== farmId) : [...s.follows, farmId],
-      })),
-    [],
+    (farmId: string) => {
+      const follow = !state.follows.includes(farmId);
+      const apply = (on: boolean) =>
+        setState((s) => ({ ...s, follows: on ? [...new Set([...s.follows, farmId])] : s.follows.filter((f) => f !== farmId) }));
+      apply(follow);
+      if (!userId) return;
+      db.setFollowed(userId, farmId, follow).catch(() => {
+        apply(!follow);
+        showToast(dict.syncErr[state.lang]);
+      });
+    },
+    [state.follows, state.lang, userId, showToast],
   );
 
   const placeOrder: Store["placeOrder"] = useCallback(
-    ({ name, phone, slotId, payment }) => {
+    async ({ name, phone, slotId, payment }) => {
       const lines: OrderLine[] = state.cart.lines.flatMap((l) => {
         const p = getProduct(l.productId);
         if (!p) return [];
@@ -224,6 +273,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         total: cartTotal(state.cart),
         status: 0,
       };
+      // The Camp Box spans several farms and has no product row yet, so it is noted on the order.
+      if (lines.length)
+        await db.placeOrder({
+          items: lines.map((l) => ({ product: l.productId, quantity: l.qty })),
+          payment: payment === "online" ? "online" : "cash",
+          pickup: slotStart(slotId),
+          notes: [id, order.bundleQty ? `+ ${order.bundleQty} × ${bundle.name.en}` : "", `${order.name} ${order.phone}`].filter(Boolean).join(" · "),
+        });
       // Save the order and clear the cart in one update, so storage never holds both.
       setState((s) => ({
         ...s,
@@ -245,16 +302,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 2400);
+  // Clears this device's copy of the visitor's data, keeping only the language.
+  const signOut = useCallback(async () => {
+    await supabase().auth.signOut();
+    setState((s) => ({ ...EMPTY, lang: s.lang }));
   }, []);
 
   const value = useMemo<Store>(
     () => ({
       ...state,
       hydrated,
+      userId,
+      signOut,
       t,
       tr,
       setLang,
@@ -268,7 +327,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       toast,
       showToast,
     }),
-    [state, hydrated, t, tr, setLang, setLine, removeLine, setBundleQty, clearCart, toggleFollow, placeOrder, advanceOrder, toast, showToast],
+    [state, hydrated, userId, signOut, t, tr, setLang, setLine, removeLine, setBundleQty, clearCart, toggleFollow, placeOrder, advanceOrder, toast, showToast],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

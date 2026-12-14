@@ -11,7 +11,7 @@ import { EmptyState, Stepper, TopBar } from "@/components/ui";
 
 export function CheckoutView() {
   const router = useRouter();
-  const { t, tr, lang, cart, hydrated, contact, setLine, removeLine, setBundleQty, placeOrder } = useStore();
+  const { t, tr, lang, cart, hydrated, contact, setLine, removeLine, setBundleQty, placeOrder, showToast } = useStore();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [slotId, setSlotId] = useState(timeSlots[0].id);
@@ -33,20 +33,26 @@ export function CheckoutView() {
   const total = cartTotal(cart);
   const empty = cart.lines.length === 0 && cart.bundleQty === 0;
 
-  const submit = () => {
+  const submit = async () => {
     if (!nameOk || !phoneOk) {
       setShowErrors(true);
       (nameOk ? phoneRef : nameRef).current?.focus();
       return;
     }
     setPlacing(true);
-    const order = placeOrder({ name, phone, slotId, payment });
-    router.replace(`/orders/${order.id}`);
+    try {
+      const order = await placeOrder({ name, phone, slotId, payment });
+      router.replace(`/orders/${order.id}`);
+    } catch {
+      setPlacing(false);
+      showToast(t("syncErr"));
+    }
   };
 
-  if (!hydrated || placing) return <main className="page"><TopBar title={t("checkout")} back="/farms" /></main>;
+  if (!hydrated) return <main className="page"><TopBar title={t("checkout")} back="/farms" /></main>;
 
-  if (empty)
+  // While placing, the cart empties just before the redirect: keep the form up meanwhile.
+  if (empty && !placing)
     return (
       <main className="page">
         <TopBar title={t("checkout")} back="/farms" />
@@ -222,8 +228,8 @@ export function CheckoutView() {
 
       <div className="sticky-foot">
         {showErrors && (!nameOk || !phoneOk) && <p className="err" style={{ textAlign: "center", marginBottom: 8 }}>{t("fixErrors")}</p>}
-        <button className="btn full" onClick={submit}>
-          {t("placeOrder")} · {money(total, lang)}
+        <button className="btn full" onClick={submit} disabled={placing} aria-busy={placing}>
+          {placing ? t("pleaseWait") : `${t("placeOrder")} · ${money(total, lang)}`}
         </button>
       </div>
     </main>
