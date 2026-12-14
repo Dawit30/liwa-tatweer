@@ -439,7 +439,7 @@ function stockLine(c: StockChange, l: BotLang) {
 const showStock = (chatId: number, c: StockChange, l: BotLang, messageId?: number) =>
   editOrSend(chatId, messageId, copy[l].stockConfirm(stockLine(c, l)), stockKeyboard(l));
 
-/** Voice note → ElevenLabs transcript → Claude decides: new listing draft or stock change. Both are read back before anything changes. */
+/** Voice note → ElevenLabs transcript → Gemini decides: new listing draft or stock change. Both are read back before anything changes. */
 async function onVoice(chatId: number, s: Session, l: BotLang, voice: { file_id: string; duration: number }) {
   const t = copy[l];
   if (s.step === "farm_name") return send(chatId, t.askFarm);

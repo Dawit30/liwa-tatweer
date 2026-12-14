@@ -1,5 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { GoogleGenAI, ThinkingLevel, type Part } from "@google/genai";
 import { z } from "zod";
 
 export const UNITS = ["kg", "box", "piece", "bunch", "dozen", "jar", "litre", "tray"] as const;
@@ -24,32 +23,35 @@ Rules:
 - Never use the words organic, certified, certification, bio, ADAFSA, or any claim of certification, in any language.
 - Keep names short and plain. Prices are in AED.`;
 
-let client: Anthropic | undefined;
+let client: GoogleGenAI | undefined;
+
+/** One Gemini call with structured JSON output, validated with zod. Returns null on a block or bad JSON. */
+async function ask<T extends z.ZodType>(schema: T, system: string, parts: Part[]): Promise<z.infer<T> | null> {
+  client ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  const res = await client.models.generateContent({
+    model: process.env.GEMINI_MODEL || "gemini-3.6-flash",
+    contents: [{ role: "user", parts }],
+    config: {
+      systemInstruction: system,
+      responseMimeType: "application/json",
+      responseJsonSchema: { ...z.toJSONSchema(schema), $schema: undefined },
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      maxOutputTokens: 4000,
+    },
+  });
+  try {
+    const out = schema.safeParse(JSON.parse(res.text ?? ""));
+    return out.success ? out.data : null;
+  } catch {
+    return null;
+  }
+}
 
 export async function analyzeProduct(image: { bytes: Buffer; mime: string }, caption: string | undefined, categories: string[]) {
-  client ??= new Anthropic();
-  const res = await client.beta.messages.parse({
-    model: process.env.ANTHROPIC_MODEL || "claude-opus-5-5",
-    max_tokens: 4000,
-    system: SYSTEM,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    output_config: { effort: "low", format: betaZodOutputFormat(Analysis) },
-    messages: [
-      {
-        role: "user",
-        content: [
-          { type: "image", source: { type: "base64", media_type: image.mime as "image/jpeg", data: image.bytes.toString("base64") } },
-          {
-            type: "text",
-            text: `Category slugs: ${categories.join(", ") || "(none)"}\nFarmer's note: ${caption?.trim() || "(none)"}`,
-          },
-        ],
-      },
-    ],
-  });
-  if (res.stop_reason === "refusal" || !res.parsed_output) return null;
-  return res.parsed_output;
+  return ask(Analysis, SYSTEM, [
+    { inlineData: { mimeType: image.mime, data: image.bytes.toString("base64") } },
+    { text: `Category slugs: ${categories.join(", ") || "(none)"}\nFarmer's note: ${caption?.trim() || "(none)"}` },
+  ]);
 }
 
 const Voice = z.object({
@@ -87,27 +89,15 @@ const VOICE_SYSTEM = `You read the transcript of a UAE farmer's voice note to LI
 
 /** Turns a voice-note transcript into a listing draft or a stock change. Every result is read back before anything changes. */
 export async function parseVoice(transcript: string, products: string[], categories: string[], lang: "en" | "ar") {
-  client ??= new Anthropic();
-  const res = await client.beta.messages.parse({
-    model: process.env.ANTHROPIC_MODEL || "claude-opus-5-5",
-    max_tokens: 4000,
-    system: VOICE_SYSTEM,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    output_config: { effort: "low", format: betaZodOutputFormat(Voice) },
-    messages: [
-      {
-        role: "user",
-        content: `Farmer's language: ${lang === "ar" ? "Arabic" : "English"}
+  return ask(Voice, VOICE_SYSTEM, [
+    {
+      text: `Farmer's language: ${lang === "ar" ? "Arabic" : "English"}
 Farmer's products: ${products.join(", ") || "(none yet)"}
 Category slugs: ${categories.join(", ") || "(none)"}
 Transcript:
 <transcript>${transcript}</transcript>`,
-      },
-    ],
-  });
-  if (res.stop_reason === "refusal" || !res.parsed_output) return null;
-  return res.parsed_output;
+    },
+  ]);
 }
 
 /** Belt and braces for the PRD rule: no organic / certification claims ever reach a listing. */
