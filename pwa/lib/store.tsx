@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { bundle, getProduct, maxQty, unitPrice, type L, type Lang } from "./data";
+import { bundle, getProduct, maxQty, slotWindow, unitPrice, type L, type Lang } from "./data";
 import * as db from "./db";
 import { dict, westDigits, type DictKey } from "./i18n";
 import { supabase } from "./supabase/client";
@@ -92,14 +92,6 @@ function makeOrderId() {
 }
 
 /** Start of a pickup slot ("today-16", "tomorrow-10") in Gulf time (UTC+4, no DST). */
-function slotStart(slotId: string): Date | undefined {
-  const m = /^(today|tomorrow)-(\d{1,2})$/.exec(slotId);
-  if (!m) return undefined;
-  const gulf = new Date(Date.now() + 4 * 3600_000);
-  gulf.setUTCDate(gulf.getUTCDate() + (m[1] === "tomorrow" ? 1 : 0));
-  return new Date(Date.UTC(gulf.getUTCFullYear(), gulf.getUTCMonth(), gulf.getUTCDate(), Number(m[2]) - 4));
-}
-
 function load(): Persisted {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -278,8 +270,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await db.placeOrder({
           items: lines.map((l) => ({ product: l.productId, quantity: l.qty })),
           payment: payment === "online" ? "online" : "cash",
-          pickup: slotStart(slotId),
-          notes: [id, order.bundleQty ? `+ ${order.bundleQty} × ${bundle.name.en}` : "", `${order.name} ${order.phone}`].filter(Boolean).join(" · "),
+          pickup: slotWindow(slotId)?.start,
+          notes: order.bundleQty ? `+ ${order.bundleQty} × ${bundle.name.en}` : undefined,
+          ref: id,
+          name: order.name,
+          phone: order.phone,
         });
       // Save the order and clear the cart in one update, so storage never holds both.
       setState((s) => ({
