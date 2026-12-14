@@ -50,13 +50,25 @@ export const clearButtons = (chat_id: number, message_id: number) =>
 
 export const typing = (chat_id: number, action = "typing") => tg("sendChatAction", { chat_id, action }).catch(() => {});
 
+const MIME: Record<string, string> = {
+  png: "image/png",
+  webp: "image/webp",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  oga: "audio/ogg", // Telegram voice notes
+  ogg: "audio/ogg",
+  mp3: "audio/mpeg",
+  m4a: "audio/mp4",
+  wav: "audio/wav",
+};
+
 /** Downloads a file the farmer sent. The file URL contains the bot token, so it never leaves the server. */
 export async function download(file_id: string): Promise<{ bytes: Buffer; mime: string }> {
   const { file_path } = await tg<{ file_path: string }>("getFile", { file_id });
   const res = await fetch(`https://api.telegram.org/file/bot${process.env.TELEGRAM_BOT_TOKEN}/${file_path}`);
   if (!res.ok) throw new Error(`Telegram file download: ${res.status}`);
-  const ext = file_path.split(".").pop()?.toLowerCase();
-  const mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+  const ext = file_path.split(".").pop()?.toLowerCase() ?? "";
+  const mime = MIME[ext] ?? "image/jpeg";
   return { bytes: Buffer.from(await res.arrayBuffer()), mime };
 }
 
