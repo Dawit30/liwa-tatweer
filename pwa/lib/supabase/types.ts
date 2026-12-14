@@ -81,6 +81,12 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["visit_slots"]["Insert"]>;
         Relationships: [Rel<"farm_id", "farms">];
       };
+      telegram_sessions: {
+        Row: { chat_id: number; created_at: string; draft: Json | null; farmer_id: string | null; language: string | null; step: string; updated_at: string };
+        Insert: { chat_id: number; created_at?: string; draft?: Json | null; farmer_id?: string | null; language?: string | null; step?: string; updated_at?: string };
+        Update: Partial<Database["public"]["Tables"]["telegram_sessions"]["Insert"]>;
+        Relationships: [Rel<"farmer_id", "farmers">];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {

@@ -27,6 +27,28 @@ Open it on your phone on the same Wi-Fi via the "Network" address that `npm star
 
 Other scripts: `npm run typecheck`, `npm run icons` (regenerates `public/icons/*.png` from the SVG in `scripts/generate-icons.mjs`).
 
+## Telegram farmer bot
+
+Farmers list products through the bot; the webhook is `app/api/telegram/route.ts`, the flow is in `lib/telegram/`.
+
+Flow: `/start` → choose English or العربية → short intro → farm name (first time only) → send a product photo (caption can add price or quantity) → Claude reads the photo and writes a draft (name EN/AR, description, category, unit, suggested price) → **Yes** publishes it, **No** discards it, **Edit** changes any field. Nothing is published without Yes, price and quantity must be set first, and organic or certification wording is stripped. `/language`, `/cancel` and `/help` work at any time. A farmer record created in advance can be linked with `t.me/<bot>?start=<link_token>`.
+
+Setup:
+
+1. Create the bot with @BotFather and put its username in `TELEGRAM_BOT_USERNAME`.
+2. Set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY` and `ANTHROPIC_API_KEY` in Vercel (see `.env.example`), then redeploy.
+3. Apply `supabase/migrations/20261214000004_telegram_bot.sql` (bot state table + public `product-images` bucket).
+4. Point Telegram at the deployment once:
+
+```bash
+curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
+  -d url="https://<your-app>.vercel.app/api/telegram" \
+  -d secret_token="$TELEGRAM_WEBHOOK_SECRET" \
+  -d allowed_updates='["message","callback_query"]'
+```
+
+Check it with `curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getWebhookInfo"`.
+
 ## Supabase (auth + data)
 
 Visitors sign in with Supabase Auth (email + password; Google when `NEXT_PUBLIC_AUTH_GOOGLE=true`). Farmers never sign in here: `/farmer` links to the Telegram bot (`TELEGRAM_BOT_USERNAME`).

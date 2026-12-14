@@ -45,6 +45,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip static files, the service worker, the manifest and the offline precache list.
-  matcher: ["/((?!_next/static|_next/image|icons/|sw\\.js|manifest\\.webmanifest|precache-manifest|.*\\.(?:png|svg|ico|webp|jpg|txt)$).*)"],
+  // Skip the Telegram webhook (it has its own secret), static files, the service worker, the manifest and the offline precache list.
+  matcher: ["/((?!api/telegram|_next/static|_next/image|icons/|sw\\.js|manifest\\.webmanifest|precache-manifest|.*\\.(?:png|svg|ico|webp|jpg|txt)$).*)"],
 };
