@@ -276,6 +276,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           name: order.name,
           phone: order.phone,
         });
+      // Alert the farmers on Telegram. Best effort: the hub dashboard shows the order either way.
+      if (lines.length)
+        fetch("/api/orders/notify", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ ref: id }),
+        }).catch(() => undefined);
       // Save the order and clear the cart in one update, so storage never holds both.
       setState((s) => ({
         ...s,

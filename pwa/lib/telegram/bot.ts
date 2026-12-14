@@ -9,6 +9,7 @@ import type { Json, Tables } from "@/lib/supabase/types";
 import { analyzeProduct, scrub, scrubName, UNITS } from "./ai";
 import { clearButtons, download, editOrSend, esc, send, tg, typing, type Keyboard } from "./api";
 import { copy, LANG_PROMPT, UNIT_LABEL, type BotLang } from "./copy";
+import { answerOrder, bringList } from "./orders";
 
 /* ---------- Telegram update shapes (only the fields we use) ---------- */
 
@@ -139,6 +140,7 @@ export async function handleUpdate(u: Update) {
     return send(chatId, LANG_PROMPT, langKeyboard);
   }
   if (text === "/help") return send(chatId, t.help);
+  if (text === "/orders") return send(chatId, await bringList(s.farmer_id, l));
   if (text === "/cancel") {
     await save(chatId, { step: s.farmer_id ? "photo" : s.language ? "farm_name" : "language", draft: null });
     return send(chatId, `${t.cancelled} ${t.another}`);
@@ -275,6 +277,15 @@ async function onCallback(q: NonNullable<Update["callback_query"]>) {
 
   const l = (s.language as BotLang | null) ?? "en";
   const t = copy[l];
+
+  // Order alert buttons work whatever the listing conversation is doing.
+  if (kind === "o") {
+    const [, answer, orderId] = q.data.split(":");
+    const reply = await answerOrder(s.farmer_id, orderId ?? "", answer === "ok", l);
+    if (msgId) await clearButtons(chatId, msgId);
+    return send(chatId, reply);
+  }
+
   const d = s.draft;
   if (!d || !(s.step === "review" || s.step.startsWith("edit:"))) {
     if (msgId) await clearButtons(chatId, msgId); // button from an old draft

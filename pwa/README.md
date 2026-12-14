@@ -49,6 +49,25 @@ curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
 
 Check it with `curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getWebhookInfo"`.
 
+### Order alerts
+
+After checkout the app calls `POST /api/orders/notify`, which sends each farm's order to its farmer on Telegram once: items to prepare, amount, paid online or pay at the hub, and a drop-off time (one hour before the pickup slot). The farmer taps **Confirm** or **Can't fulfil**; the order status changes, the visitor's order page shows it and a visitor notification is stored. `/orders` in the bot lists everything to bring to the hub for open orders today and tomorrow. Needs `supabase/migrations/20261214000006_order_alerts.sql`.
+
+The sample farms in `seed.sql` have no Telegram chat. To receive their orders in a demo, give the farmer a link token and open the deep link from the farmer's phone:
+
+```sql
+update public.farmers set link_token = 'demo-nakhla' where id = (select farmer_id from public.farms where slug = 'nakhla-farm');
+-- then open t.me/<bot>?start=demo-nakhla
+```
+
+## Pickup hub dashboard
+
+`/hub` is for hub staff (tablet layout): today's and tomorrow's orders by farm, quantities to receive, "Mark ready", a pickup desk that scans the visitor's QR code (or takes the typed order ID), takes payment by card, NFC tap or cash and marks the order collected, and a daily summary of what each farm is owed (manual payout). Staff are added by hand:
+
+```sql
+insert into public.hub_staff (user_id) select id from auth.users where email = 'staff@example.com';
+```
+
 ## Supabase (auth + data)
 
 Visitors sign in with Supabase Auth (email + password; Google when `NEXT_PUBLIC_AUTH_GOOGLE=true`). Farmers never sign in here: `/farmer` links to the Telegram bot (`TELEGRAM_BOT_USERNAME`).
