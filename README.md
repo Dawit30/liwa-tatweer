@@ -2,7 +2,7 @@
 
 **Discover locally. Order directly. Collect conveniently. Stay connected.**
 
-LIWA is a farm-to-camper marketplace for Liwa International Festival (11 Dec – 2 Jan) in Al Dhafra, Abu Dhabi. Small farms and home producers across Al Dhafra sell to festival visitors and campers without travelling to the festival or running a stall. Visitors pre-order online and collect at a shared pickup hub near the camps. Farmers list products by sending a voice note to an AI assistant on WhatsApp.
+LIWA is a farm-to-camper marketplace for Liwa International Festival (11 Dec – 2 Jan) in Al Dhafra, Abu Dhabi. Small farms and home producers across Al Dhafra sell to festival visitors and campers without travelling to the festival or running a stall. Visitors pre-order online and collect at a shared pickup hub near the camps. Farmers list products by chatting with an AI assistant in a Telegram bot.
 
 Tatweer Hackathon, Edition 2 (Al Dhafra) · Track 2: Community
 

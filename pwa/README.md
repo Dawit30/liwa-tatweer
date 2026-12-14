@@ -4,7 +4,7 @@
 
 Small Al Dhafra farms sell to Liwa International Festival campers, who pre-order and collect at a shared pickup hub. Farmers list products through a chat assistant instead of an app.
 
-Next.js 16 (App Router) + TypeScript + plain CSS. All data is fictional sample data in `lib/data.ts`. Payments, WhatsApp and AI are simulated.
+Next.js 16 (App Router) + TypeScript + plain CSS. All data is fictional sample data in `lib/data.ts`. Payments and the in-app farmer chat preview are simulated; the real farmer assistant is a Telegram bot.
 
 ## Run locally
 
