@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FESTIVAL, farms, products } from "@/lib/data";
+import { MAP_T } from "@/lib/festivalMap";
 import { num } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { HeroScene, IconArrow, IconCalendarStrip, IconChevron, Use } from "@/components/Art";
@@ -51,6 +52,18 @@ export default function HomePage() {
           </small>
         </div>
       </div>
+
+      <Link href="/map" className="strip map-strip">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F4EAD7" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z" />
+          <path d="M9 4v14M15 6v14" />
+        </svg>
+        <div style={{ flex: 1 }}>
+          <b>{tr(MAP_T.title)}</b>
+          <small>{tr(MAP_T.navHint)}</small>
+        </div>
+        <IconChevron size={16} color="#F4EAD7" />
+      </Link>
 
       <section className="sec">
         <h3 className="pad">{t("howItWorks")}</h3>

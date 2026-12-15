@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import QRCode from "qrcode";
 import { useEffect, useState, type CSSProperties } from "react";
-import { bundle, getFarm, getSlot, hub, hubMapsUrl, slotWindow } from "@/lib/data";
+import { bundle, getFarm, getSlot, hub, slotWindow } from "@/lib/data";
+import { MAP_T } from "@/lib/festivalMap";
 import { getOrderStatuses, type OrderStatus } from "@/lib/db";
 import { money, num, type DictKey } from "@/lib/i18n";
 import { STATUS_COUNT, useStore } from "@/lib/store";
@@ -202,9 +203,9 @@ export function OrderView() {
                 {t("addCalendar")}
               </button>
             )}
-            <a className="btn ghost sm" style={{ flex: 1 }} href={hubMapsUrl} target="_blank" rel="noopener noreferrer">
-              {t("openMaps")}
-            </a>
+            <Link className="btn ghost sm" style={{ flex: 1 }} href="/map?to=hub">
+              {tr(MAP_T.navTo)}
+            </Link>
           </div>
         )}
 

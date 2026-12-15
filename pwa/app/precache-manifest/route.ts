@@ -7,6 +7,7 @@ export function GET() {
   const pages = [
     "/",
     "/farms",
+    "/map",
     "/checkout",
     "/orders",
     "/assistant",
