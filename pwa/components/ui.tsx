@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { getFarm, type Farm, type Product } from "@/lib/data";
 import { money, num } from "@/lib/i18n";
 import { canGoBack } from "@/lib/nav";
@@ -70,20 +70,31 @@ export function LangToggle() {
   );
 }
 
+/** A photo filling its (positioned) box; shows `fallback` if there is none or it fails to load. */
+export function Photo({ src, alt, fallback }: { src?: string; alt: string; fallback: ReactNode }) {
+  const [failed, setFailed] = useState<string>();
+  if (!src || failed === src) return fallback;
+  // eslint-disable-next-line @next/next/no-img-element -- photos come from farmers' uploads on other hosts
+  return <img className="photo" src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(src)} />;
+}
+
 export function FarmCard({ farm, wide = false }: { farm: Farm; wide?: boolean }) {
   const { tr, t, lang } = useStore();
   return (
     <Link href={`/farms/${farm.id}`} className={`card fcard${wide ? " wide" : ""}`}>
       <div className="cv" style={{ background: COVER_BG[farm.cover] }}>
-        <FarmCover cover={farm.cover} />
-        <span className="dist">
-          {num(farm.distanceKm, lang)} {t("kmFromLiwa")}
-        </span>
+        <Photo src={farm.image} alt={tr(farm.name)} fallback={<FarmCover cover={farm.cover} />} />
+        {farm.distanceKm > 0 && (
+          <span className="dist">
+            {num(farm.distanceKm, lang)} {t("kmFromLiwa")}
+          </span>
+        )}
       </div>
       <div className="bd">
         <h4>{tr(farm.name)}</h4>
         <p className="muted" style={{ fontSize: 12.5 }}>
-          {tr(farm.town)} · {tr(farm.speciality)}
+          {tr(farm.town)}
+          {farm.speciality.en && <> · {tr(farm.speciality)}</>}
         </p>
       </div>
     </Link>
@@ -98,7 +109,7 @@ export function ProductCard({ product, showFarm = false }: { product: Product; s
   return (
     <Link href={`/products/${product.id}`} className="card pcard">
       <div className="im" style={{ background: product.tint }}>
-        <ProductArt art={product.art} width={96} height={72} />
+        <Photo src={product.image} alt={tr(product.name)} fallback={<ProductArt art={product.art} width={96} height={72} />} />
       </div>
       <div className="bd">
         <b>{tr(product.name)}</b>

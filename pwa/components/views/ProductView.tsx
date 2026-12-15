@@ -7,7 +7,7 @@ import { bundle, getFarm, getProduct, maxQty, unitPrice, type Product } from "@/
 import { money, num } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { FarmGlyph, IconChevron, ProductArt, Use } from "@/components/Art";
-import { Stepper, TopBar } from "@/components/ui";
+import { Photo, Stepper, TopBar } from "@/components/ui";
 
 const isKg = (p: Product) => p.unit.en === "kg";
 
@@ -48,9 +48,15 @@ export function ProductView({ id }: { id: string }) {
           <svg x="-10" y="20" width="110" height="190"><use href="#palm" /></svg>
           <svg x="270" y="40" width="100" height="170"><use href="#palm" /></svg>
         </svg>
-        <div style={{ position: "relative" }}>
-          <ProductArt art={product.art} width={230} height={172} />
-        </div>
+        <Photo
+          src={product.image}
+          alt={tr(product.name)}
+          fallback={
+            <div style={{ position: "relative" }}>
+              <ProductArt art={product.art} width={230} height={172} />
+            </div>
+          }
+        />
       </div>
 
       <div className="pad" style={{ marginTop: 18 }}>
@@ -112,7 +118,8 @@ export function ProductView({ id }: { id: string }) {
             <div style={{ flex: 1 }}>
               <b style={{ fontSize: 14 }}>{tr(farm.name)}</b>
               <div className="muted" style={{ fontSize: 12 }}>
-                {tr(farm.town)} · {num(farm.distanceKm, lang)} {t("kmFromLiwa")}
+                {tr(farm.town)}
+                {farm.distanceKm > 0 && ` · ${num(farm.distanceKm, lang)} ${t("kmFromLiwa")}`}
               </div>
             </div>
             <IconChevron />

@@ -1,9 +1,10 @@
-import { farms, products } from "@/lib/data";
+import { getCatalogue } from "@/lib/catalogue";
 
-// Built once at deploy time. The service worker reads it to know which pages to save for offline use.
-export const dynamic = "force-static";
+// The service worker reads this to know which pages to save for offline use.
+export const revalidate = 300;
 
-export function GET() {
+export async function GET() {
+  const { farms, products } = await getCatalogue();
   const pages = [
     "/",
     "/farms",

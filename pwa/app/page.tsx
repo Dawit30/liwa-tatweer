@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { FESTIVAL, farms, products } from "@/lib/data";
+import { FESTIVAL, HERO_PHOTO, commonsPhoto, farms, products } from "@/lib/data";
 import { MAP_T } from "@/lib/festivalMap";
 import { num } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { HeroScene, IconArrow, IconCalendarStrip, IconChevron, Use } from "@/components/Art";
-import { CartButton, FarmCard, LangToggle, ProductCard, SampleTag } from "@/components/ui";
+import { CartButton, FarmCard, LangToggle, Photo, ProductCard, SampleTag } from "@/components/ui";
 
 export default function HomePage() {
   const { t, tr, lang } = useStore();
@@ -40,7 +40,9 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
-        <HeroScene />
+        <div className="hero-photo">
+          <Photo src={commonsPhoto(HERO_PHOTO, 900)} alt={t("eyebrow")} fallback={<HeroScene />} />
+        </div>
       </section>
 
       <div className="strip">
@@ -127,21 +129,6 @@ export default function HomePage() {
           {popular.map((p) => (
             <ProductCard key={p.id} product={p} showFarm />
           ))}
-        </div>
-      </section>
-
-      <section className="sec">
-        <div className="farmer-cta">
-          <div className="av">
-            <Use id="palm" width={26} height={32} style={{ color: "#F2E8D8" }} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <h4>{t("areYouFarmer")}</h4>
-            <p>{t("farmerCta")}</p>
-            <Link href="/assistant" className="linkish">
-              {t("tryAssistant")} <IconChevron size={14} color="currentColor" />
-            </Link>
-          </div>
         </div>
       </section>
 

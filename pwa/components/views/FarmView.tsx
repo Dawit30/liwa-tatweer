@@ -4,7 +4,7 @@ import { getFarm, productsOfFarm } from "@/lib/data";
 import { num } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { COVER_BG_BIG, FarmCover, FarmGlyph, IconCalendar, IconCheck, IconPin, IconShare } from "@/components/Art";
-import { ProductCard, TopBar } from "@/components/ui";
+import { Photo, ProductCard, TopBar } from "@/components/ui";
 
 export function FarmView({ id }: { id: string }) {
   const farm = getFarm(id)!;
@@ -36,7 +36,7 @@ export function FarmView({ id }: { id: string }) {
     <main className="page">
       <TopBar title={t("farm")} back="/farms" />
       <div className="cover" style={{ background: COVER_BG_BIG[farm.cover] }}>
-        <FarmCover cover={farm.cover} big />
+        <Photo src={farm.image} alt={tr(farm.name)} fallback={<FarmCover cover={farm.cover} big />} />
       </div>
       <div className="avatar">
         <FarmGlyph cover={farm.cover} />
@@ -50,10 +50,15 @@ export function FarmView({ id }: { id: string }) {
         </div>
         <div className="meta">
           <IconPin />
-          {tr(farm.town)} ·{" "}
-          <b style={{ color: "var(--olive)" }}>
-            {num(farm.distanceKm, lang)} {t("kmFromLiwa")}
-          </b>
+          {tr(farm.town)}
+          {farm.distanceKm > 0 && (
+            <>
+              {" · "}
+              <b style={{ color: "var(--olive)" }}>
+                {num(farm.distanceKm, lang)} {t("kmFromLiwa")}
+              </b>
+            </>
+          )}
         </div>
         <div className="row wrap" style={{ marginTop: 14 }}>
           <span className="chip">
@@ -87,7 +92,7 @@ export function FarmView({ id }: { id: string }) {
               </div>
             </div>
           </div>
-          <p>{tr(farm.story)}</p>
+          {farm.story.en && <p>{tr(farm.story)}</p>}
         </div>
 
         <div className="sec" style={{ marginTop: 18 }}>

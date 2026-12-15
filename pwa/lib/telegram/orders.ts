@@ -42,7 +42,7 @@ export async function notifyFarmers(orderIds: string[]) {
     .update({ farmer_notified_at: new Date().toISOString() })
     .in("id", orderIds)
     .is("farmer_notified_at", null)
-    .select(`id, ref, total_amount, payment_method, pickup_time, farms(name, farmers(telegram_chat_id, language)), order_items(${ITEMS})`);
+    .select(`id, ref, total_amount, payment_method, pickup_time, contact_name, notes, farms(name, farmers(telegram_chat_id, language)), order_items(${ITEMS})`);
   if (error) throw error;
 
   let sent = 0;
@@ -56,12 +56,14 @@ export async function notifyFarmers(orderIds: string[]) {
     const dropBy = o.pickup_time ? new Date(Date.parse(o.pickup_time) - 3600_000).toISOString() : null;
     const text = [
       `${t.newOrder} · <code>${esc(o.ref ?? o.id.slice(0, 8))}</code>`,
+      ...(o.contact_name ? [`<b>${t.customer}:</b> ${esc(o.contact_name)}`] : []),
       "",
       `<b>${t.toPrepare}:</b>`,
       ...(o.order_items as Item[]).map((it) => itemLine(it, l)),
       "",
       `<b>${t.amount}:</b> ${Number(o.total_amount)} AED · ${o.payment_method === "online" ? t.paidOnline : t.payAtHub}`,
       dropBy ? t.dropBy(hubTime(dropBy, l)) : t.noSlot,
+      ...(o.notes ? [`<b>${t.note}:</b> ${esc(o.notes)}`] : []),
     ].join("\n");
     const keyboard: Keyboard = [[
       { text: t.confirmBtn, callback_data: `o:ok:${o.id}` },
