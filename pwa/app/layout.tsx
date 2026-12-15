@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { SvgSymbols } from "@/components/Art";
+import { CatalogueSync } from "@/components/CatalogueSync";
+import { getCatalogue } from "@/lib/catalogue";
 import { StoreProvider } from "@/lib/store";
 import "./globals.css";
 
@@ -30,7 +32,10 @@ export const viewport: Viewport = {
 // Applies the saved language before first paint, so Arabic users don't see an LTR flash.
 const langScript = `try{var l=localStorage.getItem("liwa:lang");if(l==="ar"){document.documentElement.lang="ar";document.documentElement.dir="rtl"}}catch(e){}`;
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+// Farms and products come from Supabase; re-read them at most once a minute.
+export const revalidate = 60;
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" dir="ltr" suppressHydrationWarning>
       <head>
@@ -38,9 +43,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <SvgSymbols />
-        <StoreProvider>
-          <AppShell>{children}</AppShell>
-        </StoreProvider>
+        <CatalogueSync catalogue={await getCatalogue()}>
+          <StoreProvider>
+            <AppShell>{children}</AppShell>
+          </StoreProvider>
+        </CatalogueSync>
       </body>
     </html>
   );

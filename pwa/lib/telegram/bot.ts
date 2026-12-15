@@ -4,6 +4,7 @@
  * State lives in public.telegram_sessions; every write uses the service role.
  */
 import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { Json, Tables } from "@/lib/supabase/types";
 import { analyzeProduct, parseVoice, scrub, scrubName, UNITS } from "./ai";
@@ -396,6 +397,7 @@ async function publish(chatId: number, s: Session, d: Draft, l: BotLang, msgId?:
     const categoryId = d.category ? (await categories()).find((c) => c.slug === d.category)?.id ?? null : null;
 
     const { error } = await db().from("products").insert({
+      slug: `p-${randomUUID().slice(0, 8)}`, // the app's product id, used in URLs and at checkout
       farm_id: farm.id,
       category_id: categoryId,
       name: d.name,
@@ -409,6 +411,7 @@ async function publish(chatId: number, s: Session, d: Draft, l: BotLang, msgId?:
       is_organic: false, // PRD: never claim organic
     });
     if (error) throw error;
+    revalidatePath("/", "layout"); // show the listing to visitors now, not after the next refresh
     await db().from("notifications").insert({ recipient_type: "farmer", recipient_id: s.farmer_id, title: t.notifTitle(l === "ar" ? d.name_ar : d.name) });
     await save(chatId, { step: "photo", draft: null });
     await editOrSend(chatId, msgId, `${await draftText(d, l, false)}\n\n${t.published(esc(l === "ar" ? d.name_ar : d.name))}`);
@@ -560,6 +563,7 @@ async function onStockAnswer(chatId: number, s: Session, l: BotLang, yes: boolea
             : { is_available: true };
     const { error: e2 } = await db().from("products").update(patch).eq("id", c.product_id);
     if (e2) throw e2;
+    revalidatePath("/", "layout");
     await save(chatId, { step: "photo", draft: null });
     return editOrSend(chatId, msgId, `${stockLine(c, l)}\n\n${t.stockDone}`);
   } catch (err) {

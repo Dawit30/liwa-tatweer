@@ -7,7 +7,8 @@
 export type Lang = "en" | "ar";
 export type L = { en: string; ar: string };
 
-export type Category = "dates" | "honey" | "vegetables";
+/** "other" is for Telegram listings with no category. */
+export type Category = "dates" | "honey" | "vegetables" | "other";
 
 export type ArtKey =
   | "dates"
@@ -25,9 +26,12 @@ export interface Farm {
   id: string;
   name: L;
   town: L;
+  /** 0 when unknown (a farm that listed on Telegram without a location). */
   distanceKm: number;
   categories: Category[];
   cover: CoverKey;
+  /** Cover photo URL. */
+  image?: string;
   /** Short line for cards, e.g. "Khalas & Sukkari dates". */
   speciality: L;
   farmer: { name: L; initials: string; role: L };
@@ -49,6 +53,8 @@ export interface Product {
   name: L;
   category: Category;
   art: ArtKey;
+  /** Product photo URL; the illustration is only a fallback. */
+  image?: string;
   /** Background behind the art on cards. */
   tint: string;
   price: number;
@@ -98,7 +104,7 @@ export const FESTIVAL = {
   dates: { en: "11 Dec – 2 Jan", ar: "١١ ديسمبر – ٢ يناير" },
 };
 
-export const farms: Farm[] = [
+const sampleFarms: Farm[] = [
   {
     id: "nakhla-farm",
     name: { en: "Nakhla Farm", ar: "مزرعة نخلة" },
@@ -178,7 +184,7 @@ export const khalasTiers: BulkTier[] = [
   { min: 10, price: 34 },
 ];
 
-export const products: Product[] = [
+const sampleProducts: Product[] = [
   {
     id: "khalas-dates",
     farmId: "nakhla-farm",
@@ -363,6 +369,58 @@ export const products: Product[] = [
     },
   },
 ];
+
+/**
+ * Seed photos for the sample farms and products: freely licensed files on
+ * Wikimedia Commons (credits in PHOTOS.md). Farmers replace them by sending a
+ * photo to the Telegram bot; the database copy wins over these.
+ */
+export const commonsPhoto = (file: string, width = 800) =>
+  `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file.replaceAll(" ", "_"))}?width=${width}`;
+
+/** Liwa dunes, for the home and welcome screens. */
+export const HERO_PHOTO = "Liwa Desert - Empty Quarter - Abu Dhabi UAE.jpg";
+
+export const SEED_PHOTOS: Record<string, string> = {
+  "nakhla-farm": "Palm trees around Dhafeer Fort, Liwa 01.jpg",
+  "al-sidra-honey": "Apiary 259F.JPG",
+  "wadi-greens": "Leaf-Lettuce-field.jpg",
+  "khalas-dates": "Dattes deglet from Biskra.jpg",
+  "sukkari-dates": "Dattes Ftimi.JPG",
+  "date-syrup": "Rub-libyan-syrup.JPG",
+  "palm-basket": "Palm Frond Basket.jpg",
+  "sidr-honey": "Honey from jar.jpg",
+  "samar-honey": "Runny hunny.jpg",
+  "herb-bundle": "Fresh mint leaves.jpg",
+  "salad-box":
+    "Starr-170627-0207-Lactuca sativa-variety of salad greens in rows-Hydroponics Greenhouse Sand Island-Midway Atoll (36319966221).jpg",
+};
+
+const withPhoto = <T extends { id: string; image?: string }>(x: T): T =>
+  SEED_PHOTOS[x.id] ? { ...x, image: commonsPhoto(SEED_PHOTOS[x.id]) } : x;
+
+export const SAMPLE_FARMS: readonly Farm[] = sampleFarms.map(withPhoto);
+export const SAMPLE_PRODUCTS: readonly Product[] = sampleProducts.map(withPhoto);
+
+/**
+ * The live catalogue. It starts as the sample data and is replaced by what is
+ * in Supabase (lib/catalogue.ts) before the app renders, so every screen and
+ * the cart helpers below read one list. Replaced in place, never reassigned.
+ */
+export const farms: Farm[] = [...SAMPLE_FARMS];
+export const products: Product[] = [...SAMPLE_PRODUCTS];
+
+export interface Catalogue {
+  farms: Farm[];
+  products: Product[];
+  /** False when the database could not be reached and the sample data is shown. */
+  live: boolean;
+}
+
+export function loadCatalogue(c: Pick<Catalogue, "farms" | "products">) {
+  farms.splice(0, farms.length, ...c.farms);
+  products.splice(0, products.length, ...c.products);
+}
 
 export const bundle: Bundle = {
   id: "camp-box",
