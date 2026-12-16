@@ -140,9 +140,9 @@ export default function HomePage() {
           <div style={{ flex: 1 }}>
             <h4>{t("areYouFarmer")}</h4>
             <p>{t("farmerCta")}</p>
-            <Link href="/farmer" className="linkish">
+            <a href={process.env.NEXT_PUBLIC_TELEGRAM_BOT_URL} className="linkish" target="_blank" rel="noopener noreferrer">
               {t("joinFarmer")} <IconChevron size={14} color="currentColor" />
-            </Link>
+            </a>
           </div>
         </div>
       </section>

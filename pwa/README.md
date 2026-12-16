@@ -79,7 +79,7 @@ insert into public.hub_staff (user_id) select id from auth.users where email = '
 
 ## Supabase (auth + data)
 
-Visitors sign in with Supabase Auth (email + password; Google when `NEXT_PUBLIC_AUTH_GOOGLE=true`). Farmers never sign in here: `/farmer` links to the Telegram bot (`TELEGRAM_BOT_USERNAME`).
+Visitors sign in with Supabase Auth (email + password; Google when `NEXT_PUBLIC_AUTH_GOOGLE=true`). Farmers never sign in here: the welcome-screen farmer card and the home-page farmer link open the Telegram bot directly (`TELEGRAM_BOT_USERNAME`, built into `NEXT_PUBLIC_TELEGRAM_BOT_URL`; falls back to `liwaprojbot`).
 
 - `proxy.ts` refreshes the session and guards routes: signed-out visitors go to `/welcome` (or `/farmer` if they last chose Farmer), deep links go to `/auth?next=…`. The remembered role is a routing hint only.
 - `supabase/migrations/` holds the schema, RLS and the `place_order` RPC; `supabase/seed.sql` mirrors `lib/data.ts` (regenerate with `node scripts/generate-seed.mjs`).
