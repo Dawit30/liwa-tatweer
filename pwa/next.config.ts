@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
+// Farmers have no app login: their entry points open the Telegram bot directly.
+// Telegram usernames are 5–32 letters, digits or underscores.
+const bot = process.env.TELEGRAM_BOT_USERNAME?.replace(/^@/, "");
+const botUrl = `https://t.me/${bot && /^\w{5,32}$/.test(bot) ? bot : "liwaprojbot"}`;
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_TELEGRAM_BOT_URL: botUrl },
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {

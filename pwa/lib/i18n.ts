@@ -213,7 +213,7 @@ export const dict = {
   startVisitor: { en: "Start as a Visitor", ar: "ابدأ كزائر" },
   startVisitorP: { en: "Pre-order from local farms and pick up at the festival hub.", ar: "اطلب مسبقاً من المزارع المحلية واستلم من مركز المهرجان." },
   startFarmer: { en: "Start as a Farmer", ar: "ابدأ كمزارع" },
-  startFarmerP: { en: "List your products by chatting with our Telegram bot. No app login.", ar: "اعرض منتجاتك بالمحادثة مع بوت تيليجرام. دون تسجيل دخول في التطبيق." },
+  startFarmerP: { en: "Sell your harvest to festival visitors.", ar: "بِع محصولك لزوار المهرجان." },
   farmerTitle: { en: "Farmers use Telegram", ar: "المزارعون يستخدمون تيليجرام" },
   farmerExplain: { en: "Farmers manage their farm, products and orders through our Telegram bot.", ar: "يدير المزارعون مزرعتهم ومنتجاتهم وطلباتهم عبر بوت تيليجرام." },
   farmerNoLogin: { en: "No app account needed. Open the bot, tap Start and follow the steps.", ar: "لا حاجة لحساب في التطبيق. افتح البوت واضغط ابدأ واتبع الخطوات." },
