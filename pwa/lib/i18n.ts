@@ -38,8 +38,9 @@ export const dict = {
   tagline1: { en: "Discover locally. Order directly.", ar: "اكتشف محلياً. اطلب مباشرة." },
   tagline2: { en: "Collect conveniently. Stay connected.", ar: "استلم بسهولة. ابقَ على تواصل." },
   areYouFarmer: { en: "Are you a farmer?", ar: "هل أنت مزارع؟" },
-  farmerCta: { en: "List your harvest with a voice note. No app to learn.", ar: "اعرض محصولك برسالة صوتية. دون تطبيق تتعلمه." },
+  farmerCta: { en: "List your harvest by chatting with our Telegram bot: send a photo or a voice note. No app to learn.", ar: "اعرض محصولك بالمحادثة مع بوت تيليجرام: أرسل صورة أو رسالة صوتية. دون تطبيق تتعلمه." },
   tryAssistant: { en: "Try the farmer assistant", ar: "جرّب مساعد المزارع" },
+  joinFarmer: { en: "Join as a farmer on Telegram", ar: "انضم كمزارع عبر تيليجرام" },
 
   // explore
   exploreTitle: { en: "Local farms", ar: "المزارع المحلية" },
@@ -212,7 +213,7 @@ export const dict = {
   startVisitor: { en: "Start as a Visitor", ar: "ابدأ كزائر" },
   startVisitorP: { en: "Pre-order from local farms and pick up at the festival hub.", ar: "اطلب مسبقاً من المزارع المحلية واستلم من مركز المهرجان." },
   startFarmer: { en: "Start as a Farmer", ar: "ابدأ كمزارع" },
-  startFarmerP: { en: "Sell your harvest to festival visitors.", ar: "بِع محصولك لزوار المهرجان." },
+  startFarmerP: { en: "List your products by chatting with our Telegram bot. No app login.", ar: "اعرض منتجاتك بالمحادثة مع بوت تيليجرام. دون تسجيل دخول في التطبيق." },
   farmerTitle: { en: "Farmers use Telegram", ar: "المزارعون يستخدمون تيليجرام" },
   farmerExplain: { en: "Farmers manage their farm, products and orders through our Telegram bot.", ar: "يدير المزارعون مزرعتهم ومنتجاتهم وطلباتهم عبر بوت تيليجرام." },
   farmerNoLogin: { en: "No app account needed. Open the bot, tap Start and follow the steps.", ar: "لا حاجة لحساب في التطبيق. افتح البوت واضغط ابدأ واتبع الخطوات." },
