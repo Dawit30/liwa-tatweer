@@ -132,6 +132,21 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="sec">
+        <div className="farmer-cta">
+          <div className="av">
+            <Use id="palm" width={26} height={32} style={{ color: "#F2E8D8" }} />
+          </div>
+          <div style={{ flex: 1 }}>
+            <h4>{t("areYouFarmer")}</h4>
+            <p>{t("farmerCta")}</p>
+            <Link href="/farmer" className="linkish">
+              {t("joinFarmer")} <IconChevron size={14} color="currentColor" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <p className="tagline">
         {t("tagline1")}
         <br />
