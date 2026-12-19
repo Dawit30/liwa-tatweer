@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600" font-family="Inter, Segoe UI, Liberation Sans, Arial, sans-serif">
+<defs><marker id="e" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 z" fill="#374151"/></marker><marker id="s" markerWidth="12" markerHeight="12" refX="2" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M12,0 L0,6 L12,12 z" fill="#374151"/></marker></defs>
+<rect width="2400" height="1600" fill="#FFFFFF"/>
+<rect width="2400" height="104" fill="#111827"/>
+<text x="40" y="52" font-size="34" fill="#FFFFFF" font-weight="bold" text-anchor="start">Hayyak · System Architecture</text>
+<text x="40" y="84" font-size="18" fill="#D1D5DB" font-weight="normal" text-anchor="start">Serverless client–server (Next.js BFF on Vercel) + event-driven farmer channel (Telegram webhook) + database-enforced business rules (Supabase PostgreSQL)</text>
+<rect x="90" y="124" width="2270" height="236" rx="14" fill="#EAF1FD" stroke="#2F6FDB" stroke-width="1.5"/>
+<text x="108" y="154" font-size="17" fill="#163A7A" font-weight="bold" text-anchor="start">PRESENTATION LAYER · CLIENTS</text>
+<rect x="110" y="166" width="370" height="176" rx="10" fill="#FFFFFF" stroke="#2F6FDB" stroke-width="2"/>
+<text x="295.0" y="225.5" font-size="21" fill="#163A7A" font-weight="bold" text-anchor="middle">Visitor PWA</text>
+<text x="295.0" y="255.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">Next.js / React 19 · EN/AR RTL</text>
+<text x="295.0" y="279.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">Browse · order · QR · map</text>
+<text x="295.0" y="303.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">Abdullah guide · Talent</text>
+<rect x="500" y="166" width="270" height="176" rx="10" fill="#FFFFFF" stroke="#2F6FDB" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="635.0" y="225.5" font-size="21" fill="#163A7A" font-weight="bold" text-anchor="middle">Device storage</text>
+<text x="635.0" y="255.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">Service Worker cache</text>
+<text x="635.0" y="279.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">localStorage</text>
+<text x="635.0" y="303.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">GPS · compass · camera</text>
+<rect x="790" y="166" width="250" height="176" rx="10" fill="#FFFFFF" stroke="#2F6FDB" stroke-width="2"/>
+<text x="915.0" y="225.5" font-size="21" fill="#163A7A" font-weight="bold" text-anchor="middle">Hub Dashboard</text>
+<text x="915.0" y="255.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">/hub on tablet</text>
+<text x="915.0" y="279.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">QR scan · payment</text>
+<text x="915.0" y="303.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">mark ready · collect</text>
+<rect x="1060" y="166" width="300" height="176" rx="10" fill="#FFFFFF" stroke="#2F6FDB" stroke-width="2"/>
+<text x="1210.0" y="225.5" font-size="21" fill="#163A7A" font-weight="bold" text-anchor="middle">Talent Provider</text>
+<text x="1210.0" y="255.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">Browser, no account</text>
+<text x="1210.0" y="279.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">/talent/inbox/:id</text>
+<text x="1210.0" y="303.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">?key= signed link</text>
+<rect x="1780" y="166" width="560" height="176" rx="10" fill="#FFFFFF" stroke="#2F6FDB" stroke-width="2"/>
+<text x="2060.0" y="225.5" font-size="21" fill="#163A7A" font-weight="bold" text-anchor="middle">Farmer · Telegram app</text>
+<text x="2060.0" y="255.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">No app install, no login</text>
+<text x="2060.0" y="279.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">Photos · Arabic/English voice notes</text>
+<text x="2060.0" y="303.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">Inline buttons: Yes / No / Edit · Confirm</text>
+<path d="M480,254 H500" stroke="#2F6FDB" stroke-width="2" stroke-dasharray="5 4"/>
+<rect x="90" y="384" width="1630" height="140" rx="14" fill="#FDECEC" stroke="#C0392B" stroke-width="1.5"/>
+<text x="108" y="414" font-size="17" fill="#7A1E15" font-weight="bold" text-anchor="start">EDGE &amp; SECURITY</text>
+<rect x="110" y="422" width="930" height="86" rx="10" fill="#FFFFFF" stroke="#C0392B" stroke-width="2"/>
+<text x="575.0" y="460.5" font-size="21" fill="#7A1E15" font-weight="bold" text-anchor="middle">proxy.ts · Supabase session middleware</text>
+<text x="575.0" y="490.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">JWT verified with getClaims() · cookie refresh · route guard</text>
+<rect x="1060" y="422" width="300" height="86" rx="10" fill="#FFFFFF" stroke="#C0392B" stroke-width="2"/>
+<text x="1210.0" y="460.5" font-size="21" fill="#7A1E15" font-weight="bold" text-anchor="middle">HMAC-SHA256 link key</text>
+<text x="1210.0" y="490.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">Talent inbox access</text>
+<rect x="1380" y="422" width="320" height="86" rx="10" fill="#FFFFFF" stroke="#C0392B" stroke-width="2"/>
+<text x="1540.0" y="460.5" font-size="21" fill="#7A1E15" font-weight="bold" text-anchor="middle">Telegram webhook secret</text>
+<text x="1540.0" y="490.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">timing-safe header compare</text>
+<rect x="1760" y="384" width="600" height="596" rx="14" fill="#FFF4E0" stroke="#D98200" stroke-width="1.5"/>
+<text x="1778" y="414" font-size="17" fill="#6B4000" font-weight="bold" text-anchor="start">EXTERNAL SERVICES</text>
+<rect x="1780" y="422" width="560" height="96" rx="10" fill="#FFFFFF" stroke="#D98200" stroke-width="2"/>
+<text x="2060.0" y="465.5" font-size="21" fill="#6B4000" font-weight="bold" text-anchor="middle">Telegram Bot API</text>
+<text x="2060.0" y="495.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">webhook in · sendMessage / buttons out</text>
+<rect x="1780" y="600" width="560" height="96" rx="10" fill="#FFFFFF" stroke="#D98200" stroke-width="2"/>
+<text x="2060.0" y="643.5" font-size="21" fill="#6B4000" font-weight="bold" text-anchor="middle">Google Gemini (@google/genai)</text>
+<text x="2060.0" y="673.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">vision + text · JSON-schema output</text>
+<rect x="1780" y="716" width="560" height="96" rx="10" fill="#FFFFFF" stroke="#D98200" stroke-width="2"/>
+<text x="2060.0" y="759.5" font-size="21" fill="#6B4000" font-weight="bold" text-anchor="middle">ElevenLabs Scribe</text>
+<text x="2060.0" y="789.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">speech-to-text (voice notes)</text>
+<rect x="1780" y="832" width="560" height="96" rx="10" fill="#FFFFFF" stroke="#D98200" stroke-width="2"/>
+<text x="2060.0" y="875.5" font-size="21" fill="#6B4000" font-weight="bold" text-anchor="middle">ElevenLabs Text-to-Speech</text>
+<text x="2060.0" y="905.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">Abdullah voice · 128 kbps mp3</text>
+<rect x="90" y="548" width="1630" height="432" rx="14" fill="#E8F5EC" stroke="#1E8E3E" stroke-width="1.5"/>
+<text x="108" y="578" font-size="17" fill="#0F4D22" font-weight="bold" text-anchor="start">APPLICATION LAYER · Next.js 16 on Vercel</text>
+<text x="110" y="602" font-size="18" fill="#0F4D22" font-weight="bold" text-anchor="start">Server-rendered pages (RSC)</text>
+<rect x="110" y="616" width="450" height="346" rx="10" fill="#FFFFFF" stroke="#1E8E3E" stroke-width="2"/>
+<text x="335.0" y="796.5" font-size="21" fill="#0F4D22" font-weight="bold" text-anchor="middle"></text>
+<text x="132" y="654" font-size="18" fill="#1F2937" font-weight="normal" text-anchor="start">/welcome · /auth</text>
+<text x="132" y="698" font-size="18" fill="#1F2937" font-weight="normal" text-anchor="start">/ (home) · /farms · /products/:id</text>
+<text x="132" y="742" font-size="18" fill="#1F2937" font-weight="normal" text-anchor="start">/checkout · /orders/:id</text>
+<text x="132" y="786" font-size="18" fill="#1F2937" font-weight="normal" text-anchor="start">/map (on-device routing)</text>
+<text x="132" y="830" font-size="18" fill="#1F2937" font-weight="normal" text-anchor="start">/talent · /talent/bookings</text>
+<text x="132" y="874" font-size="18" fill="#1F2937" font-weight="normal" text-anchor="start">/profile · /hub</text>
+<text x="132" y="918" font-size="18" fill="#1F2937" font-weight="normal" text-anchor="start">/offline (fallback)</text>
+<text x="600" y="602" font-size="18" fill="#0F4D22" font-weight="bold" text-anchor="start">API routes · backend-for-frontend</text>
+<rect x="600" y="616" width="500" height="42" rx="8" fill="#FFFFFF" stroke="#1E8E3E" stroke-width="2"/>
+<text x="850.0" y="643.0" font-size="18" fill="#0F4D22" font-weight="bold" text-anchor="middle">POST /api/telegram</text>
+<rect x="600" y="666" width="500" height="42" rx="8" fill="#FFFFFF" stroke="#1E8E3E" stroke-width="2"/>
+<text x="850.0" y="693.0" font-size="18" fill="#0F4D22" font-weight="bold" text-anchor="middle">POST /api/orders/notify</text>
+<rect x="600" y="716" width="500" height="42" rx="8" fill="#FFFFFF" stroke="#1E8E3E" stroke-width="2"/>
+<text x="850.0" y="743.0" font-size="18" fill="#0F4D22" font-weight="bold" text-anchor="middle">POST /api/guide</text>
+<rect x="600" y="766" width="500" height="42" rx="8" fill="#FFFFFF" stroke="#1E8E3E" stroke-width="2"/>
+<text x="850.0" y="793.0" font-size="18" fill="#0F4D22" font-weight="bold" text-anchor="middle">POST /api/tts</text>
+<rect x="600" y="816" width="500" height="42" rx="8" fill="#FFFFFF" stroke="#1E8E3E" stroke-width="2"/>
+<text x="850.0" y="843.0" font-size="18" fill="#0F4D22" font-weight="bold" text-anchor="middle">POST /api/talent/notify</text>
+<rect x="600" y="866" width="500" height="42" rx="8" fill="#FFFFFF" stroke="#1E8E3E" stroke-width="2"/>
+<text x="850.0" y="893.0" font-size="18" fill="#0F4D22" font-weight="bold" text-anchor="middle">GET·POST /api/talent/status</text>
+<rect x="600" y="916" width="500" height="42" rx="8" fill="#FFFFFF" stroke="#1E8E3E" stroke-width="2"/>
+<text x="850.0" y="943.0" font-size="18" fill="#0F4D22" font-weight="bold" text-anchor="middle">GET·POST /api/talent/inbox</text>
+<text x="1140" y="602" font-size="18" fill="#0F4D22" font-weight="bold" text-anchor="start">Business logic · lib/</text>
+<rect x="1140" y="616" width="560" height="52" rx="8" fill="#FFFFFF" stroke="#1E8E3E" stroke-width="2"/>
+<text x="1420.0" y="647.0" font-size="16" fill="#0F4D22" font-weight="bold" text-anchor="middle">Telegram bot state machine  ·  draft → read-back → publish</text>
+<rect x="1140" y="674" width="560" height="52" rx="8" fill="#FFFFFF" stroke="#1E8E3E" stroke-width="2"/>
+<text x="1420.0" y="705.0" font-size="16" fill="#0F4D22" font-weight="bold" text-anchor="middle">Order alerts  ·  notify once · confirm / decline</text>
+<rect x="1140" y="732" width="560" height="52" rx="8" fill="#FFFFFF" stroke="#1E8E3E" stroke-width="2"/>
+<text x="1420.0" y="763.0" font-size="16" fill="#0F4D22" font-weight="bold" text-anchor="middle">AI provider calls  ·  Gemini · Scribe · TTS · zod schemas</text>
+<rect x="1140" y="790" width="560" height="52" rx="8" fill="#FFFFFF" stroke="#1E8E3E" stroke-width="2"/>
+<text x="1420.0" y="821.0" font-size="16" fill="#0F4D22" font-weight="bold" text-anchor="middle">Guide AI  ·  Hayyak data only · link allow-list</text>
+<rect x="1140" y="848" width="560" height="52" rx="8" fill="#FFFFFF" stroke="#1E8E3E" stroke-width="2"/>
+<text x="1420.0" y="879.0" font-size="16" fill="#0F4D22" font-weight="bold" text-anchor="middle">Talent service  ·  bookings · status moves</text>
+<rect x="1140" y="906" width="560" height="52" rx="8" fill="#FFFFFF" stroke="#1E8E3E" stroke-width="2"/>
+<text x="1420.0" y="937.0" font-size="16" fill="#0F4D22" font-weight="bold" text-anchor="middle">Catalogue  ·  Supabase read · 60 s cache · fallback</text>
+<path d="M1100,790 H1140" fill="none" stroke="#374151" stroke-width="2.4" marker-start="url(#s)" marker-end="url(#e)"/>
+<rect x="90" y="1004" width="2270" height="250" rx="14" fill="#F2EAFB" stroke="#7B3FBF" stroke-width="1.5"/>
+<text x="108" y="1034" font-size="17" fill="#3F1C6B" font-weight="bold" text-anchor="start">DATA LAYER · Supabase (managed)</text>
+<rect x="140" y="1052" width="380" height="170" rx="10" fill="#FFFFFF" stroke="#7B3FBF" stroke-width="2"/>
+<text x="330.0" y="1108.5" font-size="21" fill="#3F1C6B" font-weight="bold" text-anchor="middle">Supabase Auth</text>
+<text x="330.0" y="1138.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">email + password (Google optional)</text>
+<text x="330.0" y="1162.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">passwords hashed by Supabase</text>
+<text x="330.0" y="1186.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">issues JWT → auth.uid()</text>
+<path d="M600,1058 a240.0,14 0 0,0 480,0 v162 a240.0,14 0 0,1 -480,0 z" fill="#fff" stroke="#7B3FBF" stroke-width="2"/>
+<ellipse cx="840.0" cy="1058" rx="240.0" ry="14" fill="#fff" stroke="#7B3FBF" stroke-width="2"/>
+<text x="840.0" y="1143.0" font-size="21" fill="#3F1C6B" font-weight="bold" text-anchor="middle">PostgreSQL</text>
+<text x="840.0" y="1167.0" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">Row Level Security on every table</text>
+<text x="840.0" y="1187.0" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">orders · products · farms · profiles …</text>
+<rect x="1160" y="1052" width="560" height="170" rx="10" fill="#FFFFFF" stroke="#7B3FBF" stroke-width="2"/>
+<text x="1440.0" y="1108.5" font-size="21" fill="#3F1C6B" font-weight="bold" text-anchor="middle">SQL business rules</text>
+<text x="1440.0" y="1138.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">place_order: prices &amp; totals from DB</text>
+<text x="1440.0" y="1162.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">hub_mark_ready · hub_collect (row lock)</text>
+<text x="1440.0" y="1186.5" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">is_hub_staff() · triggers</text>
+<path d="M1800,1058 a260.0,14 0 0,0 520,0 v162 a260.0,14 0 0,1 -520,0 z" fill="#fff" stroke="#7B3FBF" stroke-width="2"/>
+<ellipse cx="2060.0" cy="1058" rx="260.0" ry="14" fill="#fff" stroke="#7B3FBF" stroke-width="2"/>
+<text x="2060.0" y="1143.0" font-size="21" fill="#3F1C6B" font-weight="bold" text-anchor="middle">Object Storage</text>
+<text x="2060.0" y="1167.0" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">bucket: product-images</text>
+<text x="2060.0" y="1187.0" font-size="16" fill="#4B5563" font-weight="normal" text-anchor="middle">farmer photos · public read</text>
+<path d="M520,1137 H600" fill="none" stroke="#374151" stroke-width="2.4" marker-start="url(#s)" marker-end="url(#e)"/>
+<path d="M1160,1137 H1080" fill="none" stroke="#374151" stroke-width="2.4" marker-start="url(#s)" marker-end="url(#e)"/>
+<rect x="90" y="1278" width="2270" height="112" rx="14" fill="#EEF0F3" stroke="#5B6573" stroke-width="1.5"/>
+<text x="108" y="1308" font-size="17" fill="#2B323C" font-weight="bold" text-anchor="start">PLATFORM &amp; OPERATIONS</text>
+<text x="110" y="1340" font-size="17" fill="#2B323C" font-weight="normal" text-anchor="start">CI/CD: GitHub → Vercel (preview per PR · main → production)   ·   Secrets: Vercel environment variables (server only)   ·   Logs: Vercel function logs (console.error), Supabase logs</text>
+<text x="110" y="1368" font-size="17" fill="#6B7280" font-weight="normal" text-anchor="start" font-style="italic">Not in place: external monitoring / APM, alerting, staging database (single shared Supabase project)</text>
+<path d="M295,342 V422" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#e)"/>
+<path d="M915,342 V422" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#e)"/>
+<path d="M1210,342 V422" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#e)"/>
+<path d="M2060,342 V422" fill="none" stroke="#374151" stroke-width="2.4" marker-start="url(#s)" marker-end="url(#e)"/>
+<path d="M520,508 V616" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#e)"/>
+<path d="M960,508 V616" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#e)"/>
+<path d="M1210,508 V560 H1060 V616" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#e)"/>
+<path d="M1780,465 H1700" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#e)"/>
+<rect x="1702.95" y="435" width="74.10000000000001" height="24" rx="12" fill="#FFFFFF" stroke="#D1D5DB"/>
+<text x="1740" y="452" font-size="15" fill="#374151" font-weight="bold" text-anchor="middle">webhook</text>
+<path d="M1540,508 V616" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#e)"/>
+<path d="M1700,642 H1730 V500 H1780" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#e)"/>
+<rect x="1678.35" y="543" width="107.30000000000001" height="24" rx="12" fill="#FFFFFF" stroke="#D1D5DB"/>
+<text x="1732" y="560" font-size="15" fill="#374151" font-weight="bold" text-anchor="middle">sendMessage</text>
+<path d="M1700,758 H1780" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#e)"/>
+<path d="M1700,758 H1745 V648 H1780" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#e)"/>
+<path d="M1700,758 H1745 V880 H1780" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#e)"/>
+<path d="M560,940 H580 V1000 H840 V1048" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#e)"/>
+<rect x="632" y="1013" width="165.4" height="24" rx="12" fill="#FFFFFF" stroke="#D1D5DB"/>
+<text x="640" y="1030" font-size="15" fill="#374151" font-weight="bold" text-anchor="start">SSR catalogue read</text>
+<path d="M1420,964 V1052" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#e)"/>
+<rect x="1427" y="1013" width="148.8" height="24" rx="12" fill="#FFFFFF" stroke="#D1D5DB"/>
+<text x="1435" y="1030" font-size="15" fill="#374151" font-weight="bold" text-anchor="start">service role key</text>
+<path d="M1420,990 H2060 V1048" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#e)"/>
+<rect x="1882" y="999" width="165.4" height="24" rx="12" fill="#FFFFFF" stroke="#D1D5DB"/>
+<text x="1890" y="1016" font-size="15" fill="#374151" font-weight="bold" text-anchor="start">upload photo (bot)</text>
+<path d="M110,300 H72 V1180 H140" fill="none" stroke="#7B3FBF" stroke-width="2.6" stroke-dasharray="10 7" marker-end="url(#e)"/>
+<path d="M790,320 H780 V360" fill="none" stroke="none"/>
+<text x="58" y="760" font-size="15" fill="#3F1C6B" font-weight="bold" transform="rotate(-90 58 760)" text-anchor="middle">supabase-js · user JWT · RLS (place_order, status, hub RPCs)</text>
+<text x="90" y="1438" font-size="16" fill="#374151" font-weight="bold" text-anchor="start">LEGEND</text>
+<rect x="180" y="1420" width="26" height="22" rx="5" fill="#EAF1FD" stroke="#2F6FDB" stroke-width="2"/>
+<text x="216" y="1438" font-size="16" fill="#374151" font-weight="normal" text-anchor="start">Presentation</text>
+<rect x="368" y="1420" width="26" height="22" rx="5" fill="#FDECEC" stroke="#C0392B" stroke-width="2"/>
+<text x="404" y="1438" font-size="16" fill="#374151" font-weight="normal" text-anchor="start">Edge &amp; security</text>
+<rect x="583" y="1420" width="26" height="22" rx="5" fill="#E8F5EC" stroke="#1E8E3E" stroke-width="2"/>
+<text x="619" y="1438" font-size="16" fill="#374151" font-weight="normal" text-anchor="start">Application</text>
+<rect x="762" y="1420" width="26" height="22" rx="5" fill="#F2EAFB" stroke="#7B3FBF" stroke-width="2"/>
+<text x="798" y="1438" font-size="16" fill="#374151" font-weight="normal" text-anchor="start">Data</text>
+<rect x="878" y="1420" width="26" height="22" rx="5" fill="#FFF4E0" stroke="#D98200" stroke-width="2"/>
+<text x="914" y="1438" font-size="16" fill="#374151" font-weight="normal" text-anchor="start">External service</text>
+<rect x="1102" y="1420" width="26" height="22" rx="5" fill="#EEF0F3" stroke="#5B6573" stroke-width="2"/>
+<text x="1138" y="1438" font-size="16" fill="#374151" font-weight="normal" text-anchor="start">Platform</text>
+<path d="M1264,1432 H1324" stroke="#374151" stroke-width="2.4" marker-end="url(#e)"/>
+<text x="1336" y="1438" font-size="16" fill="#374151" font-weight="normal" text-anchor="start">request / call (HTTPS/TLS)</text>
+<path d="M1554,1432 H1614" stroke="#7B3FBF" stroke-width="2.6" stroke-dasharray="10 7" marker-end="url(#e)"/>
+<text x="1626" y="1438" font-size="16" fill="#374151" font-weight="normal" text-anchor="start">direct DB access, RLS-enforced</text>
+<text x="90" y="1478" font-size="15" fill="#6B7280" font-weight="normal" text-anchor="start">Cylinders = data stores · dashed box = on-device state · Online payment is Test mode (no processor integrated) · Sample farms, Talent providers and map anchors are labelled sample/estimated data</text>
+<text x="90" y="1504" font-size="15" fill="#6B7280" font-weight="normal" text-anchor="start">Source: github.com/Dawit30/liwa-tatweer · pwa/ · commit a0c932b</text>
+</svg>
