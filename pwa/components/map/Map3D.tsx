@@ -22,6 +22,44 @@ function shade(hex: string, f: number) {
 /** Small stable hash so scenery doesn't jump between renders. */
 const hash = (s: string) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 
+/**
+ * The perspective camera of the tilted view: it sits behind and above `center`,
+ * looking along `heading`. Shared by the renderer and by MapView (taps and drags).
+ */
+export function camera3D(center: Pt, heading: number, w: number, h: number, zoom: number) {
+  const a = ((heading - GEO.rotation) * Math.PI) / 180;
+  const fx = Math.sin(a), fy = -Math.cos(a); // forward in map coords
+  const rx = Math.cos(a), ry = Math.sin(a); // right in map coords
+  const dist = 170 / zoom; // camera distance from the target
+  const camBack = dist * Math.cos(PITCH);
+  const camUp = dist * Math.sin(PITCH);
+  const focal = Math.max(w, h) * 0.95;
+  const cx = w / 2;
+  const cy = h * 0.62;
+  const cosP = Math.cos(PITCH), sinP = Math.sin(PITCH);
+  const toV = (p: Pt, z = 0): V3 => {
+    const dx = p[0] - center[0], dy = p[1] - center[1];
+    return [dx * fx + dy * fy, dx * rx + dy * ry, z];
+  };
+  const depth = (v: V3) => (v[0] + camBack) * cosP - (v[2] - camUp) * sinP;
+  const proj = (v: V3): [number, number] => {
+    const d = depth(v);
+    const up = (v[0] + camBack) * sinP + (v[2] - camUp) * cosP;
+    return [cx + (focal * v[1]) / d, cy - (focal * up) / d];
+  };
+  /** Screen pixel to the map point on the ground under it (null above the horizon). */
+  const unproject = (sx: number, sy: number): Pt | null => {
+    const u = -(sy - cy) / focal;
+    const den = sinP - u * cosP;
+    if (den <= 0.02) return null;
+    const d = camUp / den;
+    const fwd = -camBack + d * cosP + u * d * sinP;
+    const right = ((sx - cx) / focal) * d;
+    return [center[0] + fwd * fx + right * rx, center[1] + fwd * fy + right * ry];
+  };
+  return { toV, depth, proj, unproject, cx, cy, focal };
+}
+
 export function Map3D(props: {
   center: Pt;
   heading: number; // degrees from north, clockwise
@@ -35,27 +73,8 @@ export function Map3D(props: {
   label: (id: string) => string;
 }) {
   const { center, w, h } = props;
-  const a = ((props.heading - GEO.rotation) * Math.PI) / 180;
-  const fx = Math.sin(a), fy = -Math.cos(a); // forward in map coords
-  const rx = Math.cos(a), ry = Math.sin(a); // right in map coords
-  const dist = 170 / props.zoom; // camera distance from the target
-  const camBack = dist * Math.cos(PITCH);
-  const camUp = dist * Math.sin(PITCH);
-  const focal = Math.max(w, h) * 0.95;
-  const cx = w / 2;
-  const cy = h * 0.62;
-  const cosP = Math.cos(PITCH), sinP = Math.sin(PITCH);
+  const { toV, depth, proj, cy, focal } = camera3D(center, props.heading, w, h, props.zoom);
 
-  const toV = (p: Pt, z = 0): V3 => {
-    const dx = p[0] - center[0], dy = p[1] - center[1];
-    return [dx * fx + dy * fy, dx * rx + dy * ry, z];
-  };
-  const depth = (v: V3) => (v[0] + camBack) * cosP - (v[2] - camUp) * sinP;
-  const proj = (v: V3): [number, number] => {
-    const d = depth(v);
-    const up = (v[0] + camBack) * sinP + (v[2] - camUp) * cosP;
-    return [cx + (focal * v[1]) / d, cy - (focal * up) / d];
-  };
   /** Clip a polygon to the near plane, then project. */
   const clipProj = (poly: V3[]): [number, number][] | null => {
     const out: V3[] = [];
