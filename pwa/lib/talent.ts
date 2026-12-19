@@ -19,8 +19,10 @@ export interface Provider {
   role: TalentRole;
   name: L;
   initials: string;
-  /** Avatar background. */
+  /** Avatar background (and fallback tile when the photo can't load). */
   color: string;
+  /** Fictional AI-generated portrait in public/talent/. */
+  photo?: string;
   languages: LangCode[];
   pricePerHour: number;
   rating: number;
@@ -48,6 +50,7 @@ export const LANG_NAME: Record<LangCode, L> = {
 export const providers: Provider[] = [
   {
     id: "salem-translator",
+    photo: "/talent/salem-translator.jpg",
     role: "translator",
     name: { en: "Salem A.", ar: "سالم ع." },
     initials: "SA",
@@ -69,6 +72,7 @@ export const providers: Provider[] = [
   },
   {
     id: "mariam-translator",
+    photo: "/talent/mariam-translator.jpg",
     role: "translator",
     name: { en: "Mariam H.", ar: "مريم ح." },
     initials: "MH",
@@ -90,6 +94,7 @@ export const providers: Provider[] = [
   },
   {
     id: "rashid-translator",
+    photo: "/talent/rashid-translator.jpg",
     role: "translator",
     name: { en: "Rashid K.", ar: "راشد ك." },
     initials: "RK",

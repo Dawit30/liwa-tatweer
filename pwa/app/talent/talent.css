@@ -29,3 +29,8 @@
 .tl-rate { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
 .tl-rate button { padding: 4px; }
 .tl-oid { font: 700 13px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .04em; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.tl-tabs { gap: 6px; }
+.tl-tabs button { display: inline-flex; align-items: center; gap: 5px; padding: 8px 11px; }
+.tl-tabs button svg { flex: none; }
+.tl-av .tl-av-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.tl-av .tl-av-img ~ i { background: rgba(44, 53, 32, .72); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .85); }
