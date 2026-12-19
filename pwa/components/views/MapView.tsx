@@ -35,7 +35,7 @@ import { num } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { TopBar } from "@/components/ui";
 import { GuideAvatar, GuideFigure } from "@/components/map/GuideAvatar";
-import { Map3D } from "@/components/map/Map3D";
+import { Map3D, camera3D } from "@/components/map/Map3D";
 import { useGuideVoice } from "@/components/map/useGuideVoice";
 import { soonClip } from "@/lib/guideAudio";
 
@@ -88,7 +88,10 @@ export function MapView() {
   const [sim, setSim] = useState(false);
   const [ar, setAr] = useState(false);
 
-  const live = gps === "live" && rawGps !== null;
+  // Demo mode (simulated walk, tapped position) wins over GPS until "show my location" is pressed,
+  // so a GPS fix arriving mid-simulation can't yank the dot back.
+  const [demoMode, setDemoMode] = useState(false);
+  const live = gps === "live" && rawGps !== null && !demoMode;
   const pos: Pt | null = live ? [rawGps[0] + cal[0], rawGps[1] + cal[1]] : demoPos;
   const source: Source = live ? "gps" : demoPos ? "demo" : null;
   const heading = compass ?? course;
@@ -153,13 +156,28 @@ export function MapView() {
     if (listening.current) return;
     listening.current = true;
     const screenAngle = () => (typeof screen !== "undefined" && screen.orientation ? screen.orientation.angle : 0);
+    // Sensors fire ~60 times a second; re-rendering the map that often froze phones (most of all
+    // the 3D view). Smooth the reading and commit it at most ~8 times a second, and only when it moves.
+    let smooth: number | null = null;
+    let shown: number | null = null;
+    let last = 0;
+    const push = (raw: number) => {
+      const h = ((raw % 360) + 360) % 360;
+      smooth = smooth === null ? h : (smooth + rel(h, smooth) * 0.3 + 360) % 360;
+      const now = performance.now();
+      if (now - last < 120) return;
+      if (shown !== null && Math.abs(rel(smooth, shown)) < 2) return;
+      last = now;
+      shown = smooth;
+      setCompass(Math.round(smooth));
+    };
     const onIOS = (e: Event) => {
       const h = (e as OrientationEventIOS).webkitCompassHeading;
-      if (typeof h === "number") setCompass((h + screenAngle()) % 360);
+      if (typeof h === "number") push(h + screenAngle());
     };
     const onAbs = (e: Event) => {
       const a = (e as DeviceOrientationEvent).alpha;
-      if (typeof a === "number") setCompass((360 - a + screenAngle()) % 360);
+      if (typeof a === "number") push(360 - a + screenAngle());
     };
     window.addEventListener("deviceorientation", onIOS);
     window.addEventListener("deviceorientationabsolute", onAbs);
@@ -317,16 +335,19 @@ export function MapView() {
   /* ---------- tilted heading-up view ---------- */
   const [tilt, setTilt] = useState(false);
   const [zoom3, setZoom3] = useState(1);
+  const center3Ref = useRef<Pt>([MAP_W / 2, MAP_H / 2]);
+  const heading3Ref = useRef(0);
 
   /* ---------- simulated walk ---------- */
   const simPath = useRef<Pt[] | null>(null);
   const simD = useRef(0);
   useEffect(() => {
     if (!sim) return;
-    if (!pos || !dest) {
+    if (!dest) {
       setSim(false);
       return;
     }
+    if (!pos) return; // demo start is being placed; runs again once it is
     simPath.current = path ?? route(pos, dest.at);
     simD.current = 0;
     const id = setInterval(() => {
@@ -339,14 +360,26 @@ export function MapView() {
       if (simD.current >= pathLength(p)) setSim(false);
     }, 120);
     return () => clearInterval(id);
-  }, [sim]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sim, pos === null]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Make sure there is a position to simulate or point from: GPS, the demo dot, or a demo start. */
+  const ensurePos = (): Pt | null => {
+    if (pos) return pos;
+    if (!dest) return null;
+    // No GPS fix and no tapped position: start the demo from the pickup hub (or the north gate when that is the goal).
+    const start: Pt = dest.id === "hub" ? roadNodes.C : getPoi("hub")!.at;
+    setDemoMode(true);
+    setDemoPos(start);
+    return start;
+  };
   const startSim = () => {
-    if (live && pos) {
-      // Simulation drives the demo dot; leave live GPS once it starts.
-      setDemoPos(pos);
-      setGps("offsite");
-    }
+    if (pos) setDemoPos(pos);
+    else if (!ensurePos()) return;
+    // Simulation drives the demo dot; GPS updates are ignored until "show my location".
+    setDemoMode(true);
     setSim(true);
+  };
+  const openAr = () => {
+    if (ensurePos()) setAr(true);
   };
 
   /* ---------- view: pan + zoom ---------- */
@@ -442,8 +475,10 @@ export function MapView() {
     pointers.current.delete(e.pointerId);
     if (pointers.current.size < 2) gesture.current.pinch = null;
     if (!wasTap) return;
-    const at = toMap(e.clientX, e.clientY);
-    const k = view.w / size.w;
+    tapAt(toMap(e.clientX, e.clientY), view.w / size.w);
+  };
+  /** A tap on the map at map point `at`; `k` = map units per screen pixel there. */
+  const tapAt = (at: Pt, k: number) => {
     const hit = pois.find((p) => Math.hypot(p.at[0] - at[0], p.at[1] - at[1]) < 14 * k);
     if (calibrating) {
       if (rawGps) {
@@ -455,9 +490,62 @@ export function MapView() {
       setDestId(hit.id);
     } else if (!live) {
       setSim(false);
+      setDemoMode(true);
       setDemoPos(at);
     }
   };
+
+  /* 3D view gestures: drag to look around, pinch to zoom, tap to pick a place or set the demo position. */
+  const [pan3, setPan3] = useState<Pt>([0, 0]);
+  const rect = () => box.current?.getBoundingClientRect();
+  const cam3 = () => camera3D(center3Ref.current, heading3Ref.current, size.w, size.h, zoom3);
+  const onDown3 = (e: RPointerEvent<HTMLDivElement>) => {
+    if ((e.target as Element).closest("button, .fguide")) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 1) gesture.current = { moved: false, pinch: null };
+  };
+  const onMove3 = (e: RPointerEvent<HTMLDivElement>) => {
+    const prev = pointers.current.get(e.pointerId);
+    const r = rect();
+    if (!prev || !r) return;
+    const cur = { x: e.clientX, y: e.clientY };
+    if (pointers.current.size === 1) {
+      if (!gesture.current.moved && Math.hypot(cur.x - prev.x, cur.y - prev.y) < 6) return;
+      gesture.current.moved = true;
+      const c = cam3();
+      const a = c.unproject(prev.x - r.left, prev.y - r.top);
+      const b = c.unproject(cur.x - r.left, cur.y - r.top);
+      if (a && b) setPan3((p) => [Math.max(-600, Math.min(600, p[0] + a[0] - b[0])), Math.max(-600, Math.min(600, p[1] + a[1] - b[1]))]);
+    } else if (pointers.current.size === 2) {
+      const others = [...pointers.current.entries()].filter(([id]) => id !== e.pointerId).map(([, v]) => v);
+      const o = others[0];
+      const d = Math.hypot(cur.x - o.x, cur.y - o.y);
+      if (gesture.current.pinch) {
+        const f = d / gesture.current.pinch;
+        setZoom3((z) => Math.max(0.3, Math.min(4, z * f)));
+      }
+      gesture.current.pinch = d;
+      gesture.current.moved = true;
+    }
+    pointers.current.set(e.pointerId, cur);
+  };
+  const onUp3 = (e: RPointerEvent<HTMLDivElement>) => {
+    const wasTap = pointers.current.size === 1 && !gesture.current.moved && pointers.current.has(e.pointerId);
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size < 2) gesture.current.pinch = null;
+    const r = rect();
+    if (!wasTap || !r) return;
+    const c = cam3();
+    const at = c.unproject(e.clientX - r.left, e.clientY - r.top);
+    if (!at) return;
+    const near = c.unproject(e.clientX - r.left + 1, e.clientY - r.top);
+    const k = near ? Math.max(0.3, Math.hypot(near[0] - at[0], near[1] - at[1])) : 1;
+    // Set the demo position here; centring follows the dot, so forget any look-around pan.
+    if (!hitsPoi(at, k)) setPan3([0, 0]);
+    tapAt(at, k);
+  };
+  const hitsPoi = (at: Pt, k: number) => pois.some((p) => Math.hypot(p.at[0] - at[0], p.at[1] - at[1]) < 14 * k);
   const onWheel = (e: React.WheelEvent<SVGSVGElement>) => zoom(e.deltaY > 0 ? 1.15 : 1 / 1.15, toMap(e.clientX, e.clientY));
 
   // Frame the route when a destination is picked.
@@ -496,8 +584,11 @@ export function MapView() {
       ? new Date(Date.now() + minutesLeft * 60000).toLocaleTimeString(lang === "ar" ? "ar-AE" : "en-GB", { hour: "2-digit", minute: "2-digit" })
       : "";
   const guideVisible = !guideHidden;
-  const center3: Pt = pos ?? dest?.at ?? [MAP_W / 2, MAP_H / 2];
+  const base3: Pt = pos ?? dest?.at ?? [MAP_W / 2, MAP_H / 2];
+  const center3: Pt = [base3[0] + pan3[0], base3[1] + pan3[1]];
   const heading3 = heading ?? targetBearing ?? 0;
+  center3Ref.current = center3;
+  heading3Ref.current = heading3;
 
   const status =
     calibrating ? tr(MAP_T.calibrateOn)
@@ -511,7 +602,15 @@ export function MapView() {
     <main className="page fmap-page">
       <TopBar title={tr(MAP_T.title)} back="/" />
 
-      <div className={`fmap${tilt ? " tilted" : ""}`} ref={box} dir="ltr">
+      <div
+        className={`fmap${tilt ? " tilted" : ""}`}
+        ref={box}
+        dir="ltr"
+        onPointerDown={tilt ? onDown3 : undefined}
+        onPointerMove={tilt ? onMove3 : undefined}
+        onPointerUp={tilt ? onUp3 : undefined}
+        onPointerCancel={tilt ? (e) => pointers.current.delete(e.pointerId) : undefined}
+      >
         {tilt ? (
           <Map3D
             center={center3}
@@ -605,6 +704,14 @@ export function MapView() {
             aria-label={tr(MAP_T.locate)}
             onClick={() => {
               startGps();
+              setPan3([0, 0]);
+              if (demoMode && gps === "live") {
+                // Back to real GPS.
+                setSim(false);
+                setDemoMode(false);
+                setDemoPos(null);
+                return;
+              }
               if (pos) setView(clampView({ x: pos[0] - 90, y: pos[1] - 90 * ratio, w: 180 }));
               else fitAll();
             }}
@@ -679,13 +786,13 @@ export function MapView() {
             {!pos && <p className="fmap-hint">{status ?? tr(MAP_T.locating)}</p>}
 
             <div className="row" style={{ gap: 10, marginTop: 12 }}>
-              <button className="btn sm" style={{ flex: 1 }} disabled={!pos} onClick={() => setAr(true)}>
+              <button className="btn sm" style={{ flex: 1 }} onClick={openAr}>
                 {tr(MAP_T.arView)}
               </button>
               {sim ? (
                 <button className="btn ghost sm" style={{ flex: 1 }} onClick={() => setSim(false)}>{tr(MAP_T.stopSim)}</button>
               ) : (
-                <button className="btn ghost sm" style={{ flex: 1 }} disabled={!pos || arrived} onClick={startSim}>{tr(MAP_T.simulate)}</button>
+                <button className="btn ghost sm" style={{ flex: 1 }} disabled={arrived} onClick={startSim}>{tr(MAP_T.simulate)}</button>
               )}
             </div>
             {needsCompassTap && (
