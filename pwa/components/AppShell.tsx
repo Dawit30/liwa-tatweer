@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { onPop, onRouteChange } from "@/lib/nav";
 import { useStore } from "@/lib/store";
+import { AbdullahGuide } from "./AbdullahGuide";
 import { IconFarms, IconHome, IconOrders, IconUser } from "./Art";
 
 /** Entry screens (landing, farmer hand-off, sign-in) and the hub dashboard have no bottom navigation. */
@@ -86,6 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </div>
         {!noNav && <BottomNav pathname={pathname} />}
+        {!noNav && <AbdullahGuide />}
         {toast && (
           <div className="toast" role="status">
             {toast}
