@@ -5,6 +5,7 @@ import { FESTIVAL, HERO_PHOTO, commonsPhoto, farms, products } from "@/lib/data"
 import { MAP_T } from "@/lib/festivalMap";
 import { num } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
+import { TALENT_T } from "@/lib/talent";
 import { HeroScene, IconArrow, IconCalendarStrip, IconChevron, Use } from "@/components/Art";
 import { CartButton, FarmCard, LangToggle, Photo, ProductCard, SampleTag } from "@/components/ui";
 
@@ -65,6 +66,18 @@ export default function HomePage() {
           <small>{tr(MAP_T.navHint)}</small>
         </div>
         <IconChevron size={16} color="#F4EAD7" />
+      </Link>
+
+      <Link href="/talent" className="strip" style={{ background: "var(--terra)" }}>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+          <circle cx="12" cy="13" r="3.5" />
+        </svg>
+        <div style={{ flex: 1 }}>
+          <b>{tr(TALENT_T.homeTitle)}</b>
+          <small>{tr(TALENT_T.homeSub)}</small>
+        </div>
+        <IconChevron size={16} color="#fff" />
       </Link>
 
       <section className="sec">
