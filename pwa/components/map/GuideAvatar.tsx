@@ -1,12 +1,18 @@
 "use client";
 
+import type { Ref } from "react";
+
 /**
  * Festival guide: an illustrated Emirati man in a white kandura and ghutra with a black agal.
- * Inline SVG only. The mouth moves while he speaks; captions always show beside him.
+ * Inline SVG only. The mouth moves while he speaks (in time with the audio for ElevenLabs lines);
+ * captions always show beside him.
  */
 export function GuideAvatar(props: {
   text: string;
   speaking: boolean;
+  /** The mouth follows the audio's loudness (`--mouth` on the face) instead of the looped animation. */
+  lipsync?: boolean;
+  faceRef?: Ref<HTMLDivElement>;
   muted: boolean;
   note: string | null;
   label: string;
@@ -18,7 +24,7 @@ export function GuideAvatar(props: {
 }) {
   return (
     <div className="fguide" aria-live="polite">
-      <div className={`fguide-face${props.speaking ? " talking" : ""}`}>
+      <div ref={props.faceRef} className={`fguide-face${props.speaking ? " talking" : ""}${props.lipsync ? " lipsync" : ""}`}>
         <GuideFigure />
       </div>
       <div className="fguide-bubble" dir={props.rtl ? "rtl" : "ltr"}>
