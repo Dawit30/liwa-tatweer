@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { onPop, onRouteChange } from "@/lib/nav";
 import { useStore } from "@/lib/store";
-import { IconChat, IconFarms, IconHome, IconOrders, IconUser } from "./Art";
+import { IconFarms, IconHome, IconOrders, IconUser } from "./Art";
 
 /** Entry screens (landing, farmer hand-off, sign-in) and the hub dashboard have no bottom navigation. */
 const ENTRY = /^\/(welcome|farmer|auth|hub)(\/|$)/;
@@ -16,7 +16,6 @@ function BottomNav({ pathname }: { pathname: string }) {
     { href: "/", label: t("navHome"), icon: IconHome, active: pathname === "/" },
     { href: "/farms", label: t("navFarms"), icon: IconFarms, active: pathname.startsWith("/farms") || pathname.startsWith("/products") },
     { href: "/orders", label: t("navOrders"), icon: IconOrders, active: pathname.startsWith("/orders"), dot: hydrated && orders.some((o) => o.status < 3) },
-    { href: "/assistant", label: t("navFarmer"), icon: IconChat, active: pathname.startsWith("/assistant") },
     { href: "/profile", label: t("navProfile"), icon: IconUser, active: pathname.startsWith("/profile") },
   ];
   return (
@@ -49,8 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { toast, lang, t } = useStore();
   const scroller = useRef<HTMLDivElement>(null);
   const first = useRef(true);
-  const chat = pathname.startsWith("/assistant");
-  const noNav = chat || ENTRY.test(pathname);
+  const noNav = ENTRY.test(pathname);
   const wide = pathname.startsWith("/hub"); // tablet layout for hub staff
 
   useEffect(() => {
@@ -67,7 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className={`device${chat ? " dark" : ""}${wide ? " wide" : ""}`} lang={lang}>
+      <div className={`device${wide ? " wide" : ""}`} lang={lang}>
         <div className="status" aria-hidden="true">
           <span>9:41</span>
           <i>

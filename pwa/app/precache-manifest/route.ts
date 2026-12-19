@@ -11,7 +11,6 @@ export async function GET() {
     "/map",
     "/checkout",
     "/orders",
-    "/assistant",
     "/offline",
     "/welcome",
     "/farmer",
