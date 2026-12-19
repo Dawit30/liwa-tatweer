@@ -69,6 +69,15 @@ update public.farmers set link_token = 'demo-nakhla' where id = (select farmer_i
 -- then open t.me/<bot>?start=demo-nakhla
 ```
 
+## Map guide voice (ElevenLabs)
+
+The guide on `/map` speaks with an ElevenLabs voice ("Khalifa Emirati", Gulf accent, English and Arabic):
+
+- **Fixed lines** (turn left/right now, turn in 30/40/50/60 m, off route, arrived) are pre-recorded mp3s in `public/audio/{en,ar}/`, listed in `lib/guideAudio.ts` and precached by the service worker, so they play offline.
+- **Custom lines** (the intro with the place name and distance, "You have arrived at …") go through `POST /api/tts`, which calls ElevenLabs on the server with `ELEVENLABS_API_KEY` (never sent to the browser). Signed-in visitors only, 8 requests a minute per visitor and 40 overall per server instance, results cached in memory. Optional env: `ELEVENLABS_VOICE_ID`, `ELEVENLABS_TTS_MODEL` (default `eleven_flash_v2_5`).
+- Any line without audio, or any playback or API error, falls back to the phone's own voice (speechSynthesis), then to captions only.
+- The mouth follows the audio's loudness while an ElevenLabs line plays.
+
 ## Pickup hub dashboard
 
 `/hub` is for hub staff (tablet layout): today's and tomorrow's orders by farm, quantities to receive, "Mark ready", a pickup desk that scans the visitor's QR code (or takes the typed order ID), takes payment by card, NFC tap or cash and marks the order collected, and a daily summary of what each farm is owed (manual payout). Staff are added by hand:

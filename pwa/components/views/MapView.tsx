@@ -37,6 +37,7 @@ import { TopBar } from "@/components/ui";
 import { GuideAvatar, GuideFigure } from "@/components/map/GuideAvatar";
 import { Map3D } from "@/components/map/Map3D";
 import { useGuideVoice } from "@/components/map/useGuideVoice";
+import { soonClip } from "@/lib/guideAudio";
 
 const CAL_KEY = "liwa:mapcal";
 const GUIDE_KEY = "liwa:mapguide";
@@ -266,8 +267,8 @@ export function MapView() {
   useEffect(() => {
     if (!activePlan || !prog || !dest) return;
     const st = spoken.current;
-    const say = (t: string, interrupt = false) => {
-      if (!guideHidden) voice.say(t, interrupt);
+    const say = (t: string, opts: Parameters<typeof voice.say>[1] = {}) => {
+      if (!guideHidden) voice.say(t, opts);
     };
     if (st.n !== activePlan.n) {
       st.n = activePlan.n;
@@ -280,14 +281,14 @@ export function MapView() {
             dist: spokenDist(remainingM),
             min: num(Math.max(1, Math.round(remainingM / WALK_M_PER_MIN)), lang),
           }),
-          true,
+          { interrupt: true, server: true },
         );
-      else if (activePlan.kind === "reroute") say(tr(GUIDE_T.offRoute), true);
+      else if (activePlan.kind === "reroute") say(tr(GUIDE_T.offRoute), { interrupt: true, clip: "off-route" });
     }
     if (arrived) {
       if (!st.arrived) {
         st.arrived = true;
-        say(fill(tr(GUIDE_T.arrived), { place: tr(dest.name) }), true);
+        say(fill(tr(GUIDE_T.arrived), { place: tr(dest.name) }), { interrupt: true, server: true, clip: "arrived" });
       }
       return;
     }
@@ -297,14 +298,15 @@ export function MapView() {
       if (dM <= NOW_M) {
         if (!st.fired.has(`now${t.i}`)) {
           st.fired.add(`now${t.i}`).add(`soon${t.i}`);
-          say(tr(t.dir === "left" ? GUIDE_T.nowLeft : GUIDE_T.nowRight));
+          say(tr(t.dir === "left" ? GUIDE_T.nowLeft : GUIDE_T.nowRight), { clip: `now-${t.dir}` });
         }
         break;
       }
       if (dM <= SOON_M) {
         if (!st.fired.has(`soon${t.i}`) && dM > NOW_M + 10) {
           st.fired.add(`soon${t.i}`);
-          say(fill(tr(t.dir === "left" ? GUIDE_T.soonLeft : GUIDE_T.soonRight), { n: num(Math.round(dM / 10) * 10, lang) }));
+          const n = Math.round(dM / 10) * 10;
+          say(fill(tr(t.dir === "left" ? GUIDE_T.soonLeft : GUIDE_T.soonRight), { n: num(n, lang) }), { clip: soonClip(t.dir, n) });
         }
         break;
       }
@@ -623,6 +625,8 @@ export function MapView() {
           <GuideAvatar
             text={voice.caption || tr(GUIDE_T.hello)}
             speaking={voice.speaking}
+            lipsync={voice.lipsync}
+            faceRef={voice.faceRef}
             muted={muted}
             note={!voice.hasVoice && !muted && voice.caption ? tr(GUIDE_T.noVoice) : null}
             label={tr(GUIDE_T.name)}
