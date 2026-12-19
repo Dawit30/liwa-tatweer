@@ -7,7 +7,7 @@ import { HeroScene, IconChevron, Use } from "@/components/Art";
 import { LangToggle, Photo } from "@/components/ui";
 import { HERO_PHOTO, commonsPhoto } from "@/lib/data";
 
-/** First screen for signed-out people: start as a visitor (app account). Farmers use the Telegram bot and have no app login. */
+/** First screen for signed-out people: Visitor (app account) or Farmer (opens the Telegram bot directly; farmers have no app login). */
 export function WelcomeView() {
   const router = useRouter();
   const { t } = useStore();
@@ -36,6 +36,14 @@ export function WelcomeView() {
           </span>
           <IconChevron size={18} color="currentColor" />
         </button>
+        <a className="role-card farmer" href={process.env.NEXT_PUBLIC_TELEGRAM_BOT_URL} target="_blank" rel="noopener noreferrer">
+          <span className="role-ic"><Use id="palm" width={26} height={32} style={{ color: "#F2E8D8" }} /></span>
+          <span className="role-txt">
+            <b>{t("startFarmer")}</b>
+            <small>{t("startFarmerP")}</small>
+          </span>
+          <IconChevron size={18} color="currentColor" />
+        </a>
       </div>
     </main>
   );
