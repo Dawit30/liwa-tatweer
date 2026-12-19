@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import type { Provider, TalentRole } from "@/lib/talent";
 import { LANG_NAME, ROLE_LABEL, TALENT_T } from "@/lib/talent";
 import { arDigits, money } from "@/lib/i18n";
@@ -26,15 +27,42 @@ export function RoleIcon({ role, size = 14, color = "#fff" }: { role: TalentRole
   );
 }
 
-/** Illustrated avatar (initials on a coloured tile). Sample profiles have no photos. */
+/** Four rounded squares, for the "All" tab. */
+export function AllIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.8" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8" />
+    </svg>
+  );
+}
+
+/** Provider portrait; falls back to the initials tile if there is no photo or it fails to load. */
 export function TalentAvatar({ p, size = 56 }: { p: Provider; size?: number }) {
+  const [failed, setFailed] = useState(false);
+  const img = useRef<HTMLImageElement>(null);
+  // A server-rendered image can fail before React attaches onError: check once on mount.
+  useEffect(() => {
+    const el = img.current;
+    if (el?.complete && !el.naturalWidth) setFailed(true);
+  }, []);
+  const photo = p.photo && !failed;
   return (
     <span className="tl-av" style={{ width: size, height: size, background: p.color, fontSize: size * 0.34 }} aria-hidden="true">
-      <svg className="tl-av-bg" viewBox="0 0 56 56" width={size} height={size}>
-        <path d="M0 44c10-6 18-8 28-6s18 2 28-4v22H0z" fill="#fff" opacity=".12" />
-        <path d="M0 50c12-4 22-5 30-3s16 1 26-3v12H0z" fill="#fff" opacity=".12" />
-      </svg>
-      <b>{p.initials}</b>
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- small local file, sized by the tile
+        <img ref={img} className="tl-av-img" src={p.photo} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setFailed(true)} />
+      ) : (
+        <>
+          <svg className="tl-av-bg" viewBox="0 0 56 56" width={size} height={size}>
+            <path d="M0 44c10-6 18-8 28-6s18 2 28-4v22H0z" fill="#fff" opacity=".12" />
+            <path d="M0 50c12-4 22-5 30-3s16 1 26-3v12H0z" fill="#fff" opacity=".12" />
+          </svg>
+          <b>{p.initials}</b>
+        </>
+      )}
       <i>
         <RoleIcon role={p.role} size={Math.max(10, size * 0.2)} />
       </i>

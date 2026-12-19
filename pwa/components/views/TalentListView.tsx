@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 import { useTalentBookings } from "@/lib/useTalentBookings";
 import { LANG_NAME, TALENT_T, providers, type LangCode, type TalentRole } from "@/lib/talent";
 import { EmptyState, LangToggle, SampleTag, BackButton } from "@/components/ui";
-import { ProviderCard } from "@/components/talent/TalentUi";
+import { AllIcon, ProviderCard, RoleIcon } from "@/components/talent/TalentUi";
 
 type RoleFilter = "all" | TalentRole;
 const PRICES = [100, 200, 300];
@@ -61,9 +61,10 @@ export function TalentListView() {
         </Link>
       </div>
 
-      <div className="filters" role="group" aria-label={tr(TALENT_T.title)}>
+      <div className="filters tl-tabs" role="group" aria-label={tr(TALENT_T.title)}>
         {roles.map((r) => (
           <button key={r.id} className={role === r.id ? "on" : ""} aria-pressed={role === r.id} onClick={() => setRole(r.id)}>
+            {r.id === "all" ? <AllIcon size={15} /> : <RoleIcon role={r.id} size={15} color="currentColor" />}
             {r.label}
           </button>
         ))}
