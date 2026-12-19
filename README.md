@@ -82,7 +82,7 @@ flowchart LR
 
 ![Detailed Hayyak architecture](docs/hayyak-architecture.png)
 
-Layers: clients → edge & security (session check, webhook secret, signed links) → Next.js pages, API routes and business logic → Supabase Auth, PostgreSQL with Row Level Security and SQL rules, Storage → external services (Telegram Bot API, Gemini, ElevenLabs). Full explanation, with 14 diagrams: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Layers: clients → edge & security (session check, webhook secret, signed links) → Next.js pages, API routes and business logic → Supabase Auth, PostgreSQL with Row Level Security and SQL rules, Storage → external services (Telegram Bot API, Gemini, ElevenLabs). Full explanation, with 14 diagrams: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Judges’ guide: [`JUDGES.md`](JUDGES.md).
 
 </details>
 
