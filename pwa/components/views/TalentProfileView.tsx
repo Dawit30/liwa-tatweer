@@ -64,11 +64,11 @@ export function TalentProfileView({ id }: { id: string }) {
       status: "pending" as const,
     };
     add(booking);
-    // Best effort: a demo Telegram alert when TALENT_NOTIFY_CHAT_ID is set. The booking is saved either way.
+    // Best effort: saves it for the provider's inbox and alerts Telegram when set up. The booking is kept on this device either way.
     fetch("/api/talent/notify", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id: booking.id, providerId: p.id, day, time, hours, meetAt, total, note: booking.note }),
+      body: JSON.stringify({ id: booking.id, providerId: p.id, day, time, hours, meetAt, note: booking.note, name: booking.name, phone: booking.phone }),
     }).catch(() => undefined);
     showToast(tr(TALENT_T.sent));
     router.push(`/talent/bookings/${booking.id}`);

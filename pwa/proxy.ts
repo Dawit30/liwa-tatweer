@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ROLE_COOKIE } from "@/lib/role";
 
 /** Open to everyone. Everything else is a visitor route and needs a session. */
-const PUBLIC = ["/welcome", "/farmer", "/auth", "/offline"];
+const PUBLIC = ["/welcome", "/farmer", "/auth", "/offline", "/talent/inbox", "/api/talent/inbox"];
 /** Pointless once signed in: send the visitor to the app instead. */
 const GUEST_ONLY = ["/welcome", "/auth"];
 /** Must stay reachable with a session (OAuth/email callbacks, password reset). */
