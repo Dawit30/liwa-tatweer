@@ -8,7 +8,7 @@
  * - Other same-origin GETs (icons, manifest): stale-while-revalidate.
  */
 
-const VERSION = "liwa-v4";
+const VERSION = "liwa-v5";
 const PAGES = `${VERSION}-pages`;
 const STATIC = `${VERSION}-static`;
 const RSC = `${VERSION}-rsc`;

@@ -55,12 +55,13 @@ export async function POST(req: Request) {
 
   const voice = process.env.ELEVENLABS_VOICE_ID || DEFAULT_VOICE;
   try {
-    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_64`, {
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_128`, {
       method: "POST",
       headers: { "xi-api-key": key, "Content-Type": "application/json", Accept: "audio/mpeg" },
       body: JSON.stringify({
         text,
-        model_id: process.env.ELEVENLABS_TTS_MODEL || "eleven_flash_v2_5",
+        // Same model as the recorded clips, so live lines sound the same as the rest.
+        model_id: process.env.ELEVENLABS_TTS_MODEL || "eleven_multilingual_v2",
         language_code: lang,
       }),
       signal: AbortSignal.timeout(10_000),
