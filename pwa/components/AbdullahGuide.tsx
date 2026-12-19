@@ -13,12 +13,12 @@ type Msg = { role: "user" | "guide"; text: string; actions?: Action[] };
 
 const T = {
   name: { en: "Abdullah", ar: "عبدالله" },
-  sub: { en: "Your LIWA guide", ar: "مرشدك في ليوا" },
+  sub: { en: "Your Hayyak guide", ar: "مرشدك في حياك" },
   open: { en: "Ask Abdullah", ar: "اسأل عبدالله" },
   close: { en: "Close", ar: "إغلاق" },
   mute: { en: "Mute Abdullah", ar: "كتم صوت عبدالله" },
   unmute: { en: "Unmute Abdullah", ar: "تشغيل صوت عبدالله" },
-  placeholder: { en: "Ask me anything about LIWA…", ar: "اسألني أي شيء عن ليوا…" },
+  placeholder: { en: "Ask me anything about Hayyak…", ar: "اسألني أي شيء عن حياك…" },
   send: { en: "Send", ar: "إرسال" },
   mic: { en: "Speak", ar: "تحدّث" },
   listening: { en: "Listening…", ar: "أستمع…" },
@@ -89,7 +89,7 @@ function offlineActions(q: string, lang: "en" | "ar"): Action[] {
   const add = (label: L, href: string) => pick.push({ label: label[lang], href });
   if (/order|طلب/.test(s)) add({ en: "My orders", ar: "طلباتي" }, "/orders");
   if (/hub|pick ?up|collect|استلام|مركز/.test(s)) add({ en: "Pickup hub", ar: "مركز الاستلام" }, "/map?to=hub");
-  if (/translat|photo|book|مترجم|مصور|حجز/.test(s)) add({ en: "LIWA Talent", ar: "ليوا للمواهب" }, "/talent");
+  if (/translat|photo|book|مترجم|مصور|حجز/.test(s)) add({ en: "Hayyak Talent", ar: "حياك للمواهب" }, "/talent");
   if (/map|where|direction|أين|خريطة/.test(s)) add({ en: "Festival map", ar: "خريطة المهرجان" }, "/map");
   if (/pay|checkout|cart|دفع|سلة/.test(s)) add({ en: "Checkout", ar: "الدفع" }, "/checkout");
   if (!pick.length || /date|honey|farm|fresh|تمر|عسل|مزرع|طازج/.test(s)) add({ en: "Explore farms", ar: "استكشف المزارع" }, "/farms");
@@ -119,7 +119,7 @@ type Recognition = {
 
 /**
  * Abdullah as a real-time guide on every visitor screen: a floating button with a page hint,
- * and a small chat that answers from LIWA's real data (/api/guide), speaks in his ElevenLabs
+ * and a small chat that answers from Hayyak's real data (/api/guide), speaks in his ElevenLabs
  * voice (/api/tts, captions always shown) and offers "take me there" buttons.
  */
 export function AbdullahGuide() {

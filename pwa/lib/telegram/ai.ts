@@ -17,7 +17,7 @@ const Analysis = z.object({
 });
 export type Analysis = z.infer<typeof Analysis>;
 
-const SYSTEM = `You turn a UAE farmer's product photo into a marketplace listing draft for LIWA, a farm-to-visitor app.
+const SYSTEM = `You turn a UAE farmer's product photo into a marketplace listing draft for Hayyak, a farm-to-visitor app.
 Rules:
 - Describe only what is visible or what the farmer wrote. Do not invent origin, variety, awards or health claims.
 - Never use the words organic, certified, certification, bio, ADAFSA, or any claim of certification, in any language.
@@ -81,7 +81,7 @@ const Voice = z.object({
 });
 export type VoiceParse = z.infer<typeof Voice>;
 
-const VOICE_SYSTEM = `You read the transcript of a UAE farmer's voice note to LIWA, a farm-to-visitor marketplace, and decide what they want.
+const VOICE_SYSTEM = `You read the transcript of a UAE farmer's voice note to Hayyak, a farm-to-visitor marketplace, and decide what they want.
 - new_listing: they describe a product to sell. stock_update: they change how much of an existing product they have ("I have another 10 kg", "dates are sold out", "honey is available again"). unclear: anything else.
 - Never guess a number, name or unit. If one is unclear, leave it null and ask about it in "question".
 - Never use the words organic, certified, certification, bio or ADAFSA, in any language.

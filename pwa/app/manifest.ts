@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "LIWA · Farm to camp",
-    short_name: "LIWA",
-    description: "Pre-order from small Al Dhafra farms and collect at the LIWA Pickup Hub during Liwa International Festival.",
+    name: "Hayyak · Farm to camp",
+    short_name: "Hayyak",
+    description: "Pre-order from small Al Dhafra farms and collect at the Hayyak Pickup Hub during Liwa International Festival.",
     start_url: "/",
     scope: "/",
     display: "standalone",

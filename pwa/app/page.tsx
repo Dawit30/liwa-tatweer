@@ -17,9 +17,9 @@ export default function HomePage() {
   return (
     <main className="page">
       <header className="hbar">
-        <Link href="/" className="logo" aria-label="LIWA">
+        <Link href="/" className="logo" aria-label="Hayyak">
           <Use id="palm" width={26} height={30} style={{ color: "var(--green)" }} />
-          LIWA
+          HAYYAK
         </Link>
         <div className="row">
           <SampleTag />

@@ -1,4 +1,4 @@
-/* Abdullah, the LIWA guide: two stacked frames (mouth closed / open) swapped while he talks. */
+/* Abdullah, the Hayyak guide: two stacked frames (mouth closed / open) swapped while he talks. */
 .abd-fig { position: relative; display: inline-block; flex: none; line-height: 0; transform-origin: 50% 100%; }
 .abd-fig img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .abd-fig .abd-open { position: absolute; inset: 0; opacity: 0; }

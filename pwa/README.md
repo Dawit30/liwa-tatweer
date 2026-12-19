@@ -1,4 +1,4 @@
-# LIWA · Farm-to-camper PWA (hackathon MVP)
+# Hayyak · Farm-to-camper PWA (hackathon MVP)
 
 > Discover locally. Order directly. Collect conveniently. Stay connected.
 
@@ -73,7 +73,7 @@ update public.farmers set link_token = 'demo-nakhla' where id = (select farmer_i
 
 A floating Abdullah button sits on every visitor screen (not on the welcome, sign-in, farmer or hub screens; on the festival map he is already the walking guide). Each page shows a short hint once per session ("Need help checking out?") and starter questions. Visitors type or speak (browser speech recognition, where the phone supports it).
 
-- `app/api/guide/route.ts` → `lib/guideAI.ts`: signed-in visitors only, 10 questions/min each. Gemini (`GEMINI_API_KEY`, optional `GEMINI_MODEL`, same as the Telegram bot) answers only from LIWA's data: the live catalogue, Camp Box, hub, pickup times, LIWA Talent, festival map places, and the visitor's own orders and cart sent by their device.
+- `app/api/guide/route.ts` → `lib/guideAI.ts`: signed-in visitors only, 10 questions/min each. Gemini (`GEMINI_API_KEY`, optional `GEMINI_MODEL`, same as the Telegram bot) answers only from Hayyak's data: the live catalogue, Camp Box, hub, pickup times, Hayyak Talent, festival map places, and the visitor's own orders and cart sent by their device.
 - Replies carry up to 3 "take me there" buttons; every link is checked against the app's real pages before it is shown.
 - Replies are spoken in Abdullah's ElevenLabs voice through `/api/tts` (captions always shown, mute is remembered). Without a key or a network, he answers with shortcut buttons instead.
 
@@ -120,7 +120,7 @@ Open the deployed HTTPS address once and let it finish loading (this saves the a
 - **iPhone (Safari):** Share button → **Add to Home Screen** → Add.
 - **Android (Chrome):** menu ⋮ → **Install app** (or **Add to Home screen**), or tap the install banner.
 
-LIWA then opens full screen from its icon. Pages you have opened, and all farm and product pages, work without a connection; your order, follows and cart are kept on the phone.
+Hayyak then opens full screen from its icon. Pages you have opened, and all farm and product pages, work without a connection; your order, follows and cart are kept on the phone.
 
 ## What's inside
 

@@ -43,7 +43,7 @@ export const CAT_LABEL: Record<Cat, L> = {
   facility: { en: "Facilities", ar: "المرافق" },
   accommodation: { en: "Camps", ar: "الإقامة" },
   parking: { en: "Parking", ar: "المواقف" },
-  hub: { en: "LIWA hub", ar: "مركز ليوا" },
+  hub: { en: "Hayyak hub", ar: "مركز حياك" },
 };
 
 export interface Zone {
@@ -124,8 +124,8 @@ export interface Poi {
 }
 
 export const pois: Poi[] = [
-  // LIWA pickup hub. Sample location until the hub plot is confirmed.
-  { id: "hub", cat: "hub", at: [586, 418], name: { en: "LIWA Pickup Hub", ar: "مركز استلام ليوا" } },
+  // Hayyak pickup hub. Sample location until the hub plot is confirmed.
+  { id: "hub", cat: "hub", at: [586, 418], name: { en: "Hayyak Pickup Hub", ar: "مركز استلام حياك" } },
 
   { id: "grand-arena", cat: "activation", at: [278, 248], name: { en: "Grand Arena", ar: "جراند أرينا" } },
   { id: "classic-cars", cat: "activation", at: [260, 272], name: { en: "Classic Cars", ar: "السيارات الكلاسيكية" } },

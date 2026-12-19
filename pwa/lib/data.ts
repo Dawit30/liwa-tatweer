@@ -1,5 +1,5 @@
 /**
- * LIWA sample data.
+ * Hayyak sample data.
  * Every farm, person, price and quantity here is fictional (PRD §7, §8).
  * Never add "organic", "certified" or "ADAFSA verified" claims to this data.
  */
@@ -441,7 +441,7 @@ export const bundle: Bundle = {
 
 export const hub: Hub = {
   id: "liwa-hub",
-  name: { en: "LIWA Pickup Hub", ar: "مركز استلام ليوا" },
+  name: { en: "Hayyak Pickup Hub", ar: "مركز استلام حياك" },
   area: { en: "Near the camping area", ar: "بالقرب من منطقة التخييم" },
   hours: { en: "Open daily 10 am – 8 pm", ar: "يفتح يومياً ١٠ ص – ٨ م" },
   note: { en: "Liwa International Festival", ar: "مهرجان ليوا الدولي" },
