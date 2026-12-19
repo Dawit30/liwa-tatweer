@@ -7,6 +7,7 @@ import {
   CAT_COLOR,
   CAT_LABEL,
   GEO,
+  GUIDE_T,
   MAP_H,
   MAP_T,
   MAP_W,
@@ -19,9 +20,11 @@ import {
   pathLength,
   pointAlong,
   pois,
+  progressOn,
   roadNodes,
   roads,
   route,
+  turnsOf,
   zones,
   type Cat,
   type Poi,
@@ -31,10 +34,21 @@ import { hubMapsUrl } from "@/lib/data";
 import { num } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { TopBar } from "@/components/ui";
+import { GuideAvatar, GuideFigure } from "@/components/map/GuideAvatar";
+import { Map3D } from "@/components/map/Map3D";
+import { useGuideVoice } from "@/components/map/useGuideVoice";
 
 const CAL_KEY = "liwa:mapcal";
-const WALK_M_PER_MIN = 78;
+const GUIDE_KEY = "liwa:mapguide";
+const WALK_M_PER_MIN = 78; // about 1.3 m/s
 const ARRIVE_M = 15;
+/** Farther than this from the planned route counts as off route (GPS accuracy can raise it). */
+const OFF_ROUTE_M = 30;
+/** A demo position moved farther than this is a jump, not a stray: plan again quietly. */
+const JUMP_M = 150;
+/** Voice guide: warn this far before a turn, then say "now" this close to it. */
+const SOON_M = 60;
+const NOW_M = 15;
 const CATS: Cat[] = ["hub", "activation", "facility", "accommodation", "parking"];
 
 type Source = "gps" | "demo" | null;
@@ -167,13 +181,45 @@ export function MapView() {
     }
   };
 
-  /* ---------- route ---------- */
-  const path = useMemo(() => (pos && dest ? route(pos, dest.at) : null), [pos?.[0], pos?.[1], dest?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const remainingM = path ? pathLength(path) * GEO.mPerU : null;
+  /* ---------- route: a planned path, followed until the walker strays ---------- */
+  const [plan, setPlan] = useState<{ pts: Pt[]; dest: string; n: number; kind: "start" | "reroute" | "jump" } | null>(null);
+  const planN = useRef(0);
+  const [offNotice, setOffNotice] = useState(0);
+  const posKey = pos ? `${pos[0].toFixed(1)},${pos[1].toFixed(1)}` : "";
+  useEffect(() => {
+    if (!pos || !dest) {
+      setPlan(null);
+      return;
+    }
+    if (!plan || plan.dest !== dest.id) {
+      setPlan({ pts: route(pos, dest.at), dest: dest.id, n: ++planN.current, kind: "start" });
+      return;
+    }
+    const pr = progressOn(plan.pts, pos);
+    const offM = pr.off * GEO.mPerU;
+    const leftM = (pr.total - pr.along) * GEO.mPerU;
+    const limitM = Math.max(OFF_ROUTE_M, source === "gps" ? (accuracyM ?? 0) * 1.2 : 0);
+    if (offM > limitM && leftM > ARRIVE_M) {
+      const jump = source === "demo" && !sim && offM > JUMP_M;
+      setPlan({ pts: route(pos, dest.at), dest: dest.id, n: ++planN.current, kind: jump ? "jump" : "reroute" });
+      if (!jump) setOffNotice(Date.now());
+    }
+  }, [posKey, dest?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!offNotice) return;
+    const t = setTimeout(() => setOffNotice(0), 4000);
+    return () => clearTimeout(t);
+  }, [offNotice]);
+
+  const activePlan = plan && dest && plan.dest === dest.id ? plan : null;
+  const prog = activePlan && pos ? progressOn(activePlan.pts, pos) : null;
+  const path = activePlan && pos && prog ? [pos, ...activePlan.pts.slice(prog.seg + 1)] : null;
+  const remainingM = prog ? (prog.total - prog.along + prog.off) * GEO.mPerU : null;
   const arrived = remainingM !== null && remainingM < ARRIVE_M;
   const target = path ? nextTarget(path) : null;
   const targetBearing = pos && target ? bearing(pos, target) : null;
   const turn = targetBearing !== null && heading !== null ? rel(targetBearing, heading) : null;
+  const turns = useMemo(() => (activePlan ? turnsOf(activePlan.pts) : []), [activePlan]);
 
   const wasArrived = useRef(false);
   useEffect(() => {
@@ -184,6 +230,92 @@ export function MapView() {
     wasArrived.current = arrived;
   }, [arrived, dest, showToast, tr]);
 
+  /* ---------- voice guide ---------- */
+  const [guideHidden, setGuideHidden] = useState(false);
+  const [muted, setMuted] = useState(false);
+  useEffect(() => {
+    try {
+      const g = JSON.parse(localStorage.getItem(GUIDE_KEY) || "null");
+      if (g) {
+        setGuideHidden(!!g.hidden);
+        setMuted(!!g.muted);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  const saveGuide = (hidden: boolean, mute: boolean) => {
+    setGuideHidden(hidden);
+    setMuted(mute);
+    try {
+      localStorage.setItem(GUIDE_KEY, JSON.stringify({ hidden, muted: mute }));
+    } catch {
+      /* ignore */
+    }
+  };
+  const voice = useGuideVoice(lang === "ar" ? "ar" : "en", muted || guideHidden);
+
+  const fill = (t: string, vars: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
+  const spokenDist = (m: number) =>
+    m >= 1000
+      ? `${num(Math.round(m / 100) / 10, lang)} ${lang === "ar" ? "كيلومتر" : "kilometres"}`
+      : `${num(Math.round(m / 10) * 10, lang)} ${lang === "ar" ? "متر" : "metres"}`;
+
+  // Fire each line once, at the right moment along the planned route (not on every GPS tick).
+  const spoken = useRef<{ n: number; fired: Set<string>; arrived: boolean }>({ n: -1, fired: new Set(), arrived: false });
+  useEffect(() => {
+    if (!activePlan || !prog || !dest) return;
+    const st = spoken.current;
+    const say = (t: string, interrupt = false) => {
+      if (!guideHidden) voice.say(t, interrupt);
+    };
+    if (st.n !== activePlan.n) {
+      st.n = activePlan.n;
+      st.fired = new Set();
+      st.arrived = false;
+      if (activePlan.kind === "start" && remainingM !== null && remainingM >= ARRIVE_M)
+        say(
+          fill(tr(GUIDE_T.intro), {
+            place: tr(dest.name),
+            dist: spokenDist(remainingM),
+            min: num(Math.max(1, Math.round(remainingM / WALK_M_PER_MIN)), lang),
+          }),
+          true,
+        );
+      else if (activePlan.kind === "reroute") say(tr(GUIDE_T.offRoute), true);
+    }
+    if (arrived) {
+      if (!st.arrived) {
+        st.arrived = true;
+        say(fill(tr(GUIDE_T.arrived), { place: tr(dest.name) }), true);
+      }
+      return;
+    }
+    for (const t of turns) {
+      const dM = (t.at - prog.along) * GEO.mPerU;
+      if (dM < -5) continue;
+      if (dM <= NOW_M) {
+        if (!st.fired.has(`now${t.i}`)) {
+          st.fired.add(`now${t.i}`).add(`soon${t.i}`);
+          say(tr(t.dir === "left" ? GUIDE_T.nowLeft : GUIDE_T.nowRight));
+        }
+        break;
+      }
+      if (dM <= SOON_M) {
+        if (!st.fired.has(`soon${t.i}`) && dM > NOW_M + 10) {
+          st.fired.add(`soon${t.i}`);
+          say(fill(tr(t.dir === "left" ? GUIDE_T.soonLeft : GUIDE_T.soonRight), { n: num(Math.round(dM / 10) * 10, lang) }));
+        }
+        break;
+      }
+      break; // only the next turn matters
+    }
+  }, [posKey, activePlan?.n, arrived]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ---------- tilted heading-up view ---------- */
+  const [tilt, setTilt] = useState(false);
+  const [zoom3, setZoom3] = useState(1);
+
   /* ---------- simulated walk ---------- */
   const simPath = useRef<Pt[] | null>(null);
   const simD = useRef(0);
@@ -193,11 +325,11 @@ export function MapView() {
       setSim(false);
       return;
     }
-    simPath.current = route(pos, dest.at);
+    simPath.current = path ?? route(pos, dest.at);
     simD.current = 0;
     const id = setInterval(() => {
       const p = simPath.current!;
-      simD.current += 2.4; // ~7 m per tick, sped up for demos
+      simD.current += 0.9; // ~22 m/s: sped up for demos, slow enough for the voice guide
       const here = pointAlong(p, simD.current);
       const ahead = pointAlong(p, simD.current + 6);
       if (here[0] !== ahead[0] || here[1] !== ahead[1]) setCourse(bearing(here, ahead));
@@ -356,8 +488,18 @@ export function MapView() {
   const k = view.w / size.w; // map units per screen pixel
   const showLabels = view.w < 520;
 
+  const minutesLeft = remainingM !== null ? Math.max(1, Math.round(remainingM / WALK_M_PER_MIN)) : null;
+  const arriveAt =
+    minutesLeft !== null
+      ? new Date(Date.now() + minutesLeft * 60000).toLocaleTimeString(lang === "ar" ? "ar-AE" : "en-GB", { hour: "2-digit", minute: "2-digit" })
+      : "";
+  const guideVisible = !guideHidden;
+  const center3: Pt = pos ?? dest?.at ?? [MAP_W / 2, MAP_H / 2];
+  const heading3 = heading ?? targetBearing ?? 0;
+
   const status =
     calibrating ? tr(MAP_T.calibrateOn)
+    : offNotice ? tr(GUIDE_T.offNotice)
     : gps === "locating" ? tr(MAP_T.locating)
     : gps === "offsite" && !demoPos ? tr(MAP_T.offsite)
     : gps === "denied" && !demoPos ? tr(MAP_T.noGps)
@@ -367,7 +509,21 @@ export function MapView() {
     <main className="page fmap-page">
       <TopBar title={tr(MAP_T.title)} back="/" />
 
-      <div className="fmap" ref={box} dir="ltr">
+      <div className={`fmap${tilt ? " tilted" : ""}`} ref={box} dir="ltr">
+        {tilt ? (
+          <Map3D
+            center={center3}
+            heading={heading3}
+            w={size.w}
+            h={size.h}
+            zoom={zoom3}
+            path={path}
+            destId={destId}
+            me={pos}
+            live={source === "gps"}
+            label={(id) => tr(getPoi(id)!.name)}
+          />
+        ) : (
         <svg
           ref={svg}
           viewBox={`${view.x} ${view.y} ${view.w} ${view.w * ratio}`}
@@ -429,10 +585,19 @@ export function MapView() {
             </g>
           )}
         </svg>
+        )}
 
         <div className="fmap-ctrls">
-          <button className="fmap-btn" onClick={() => zoom(1 / 1.4)} aria-label={tr(MAP_T.zoomIn)}>+</button>
-          <button className="fmap-btn" onClick={() => zoom(1.4)} aria-label={tr(MAP_T.zoomOut)}>−</button>
+          <button className="fmap-btn" onClick={() => (tilt ? setZoom3((z) => Math.min(4, z * 1.4)) : zoom(1 / 1.4))} aria-label={tr(MAP_T.zoomIn)}>+</button>
+          <button className="fmap-btn" onClick={() => (tilt ? setZoom3((z) => Math.max(0.3, z / 1.4)) : zoom(1.4))} aria-label={tr(MAP_T.zoomOut)}>−</button>
+          <button
+            className={`fmap-btn fmap-btn-txt${tilt ? " on" : ""}`}
+            onClick={() => setTilt((t) => !t)}
+            aria-label={tilt ? tr(GUIDE_T.view2d) : tr(GUIDE_T.view3d)}
+            title={tilt ? tr(GUIDE_T.view2d) : tr(GUIDE_T.view3d)}
+          >
+            {tilt ? "2D" : "3D"}
+          </button>
           <button
             className="fmap-btn"
             aria-label={tr(MAP_T.locate)}
@@ -452,7 +617,26 @@ export function MapView() {
         <span className={`fmap-src${source === "gps" ? " live" : ""}`}>
           {source === "gps" ? tr(MAP_T.live) : source === "demo" ? tr(MAP_T.demo) : tr(MAP_T.approx)}
         </span>
-        {status && <p className="fmap-status">{status}</p>}
+        {status && <p className={`fmap-status${guideVisible ? " with-guide" : ""}`} dir={lang === "ar" ? "rtl" : "ltr"}>{status}</p>}
+
+        {guideVisible ? (
+          <GuideAvatar
+            text={voice.caption || tr(GUIDE_T.hello)}
+            speaking={voice.speaking}
+            muted={muted}
+            note={!voice.hasVoice && !muted && voice.caption ? tr(GUIDE_T.noVoice) : null}
+            label={tr(GUIDE_T.name)}
+            muteLabel={muted ? tr(GUIDE_T.unmute) : tr(GUIDE_T.mute)}
+            hideLabel={tr(GUIDE_T.hide)}
+            onMute={() => saveGuide(false, !muted)}
+            onHide={() => saveGuide(true, muted)}
+            rtl={lang === "ar"}
+          />
+        ) : (
+          <button className="fguide-show" onClick={() => saveGuide(false, muted)} aria-label={tr(GUIDE_T.show)} title={tr(GUIDE_T.show)}>
+            <GuideFigure size={40} />
+          </button>
+        )}
       </div>
 
       <section className="fmap-sheet">
@@ -467,7 +651,13 @@ export function MapView() {
                   {remainingM !== null && !arrived && (
                     <>
                       {" · "}
-                      {fmtDist(remainingM)} · {num(Math.max(1, Math.round(remainingM / WALK_M_PER_MIN)), lang)} {tr(MAP_T.min)}
+                      {fmtDist(remainingM)} · <b className="fmap-eta">{num(minutesLeft ?? 1, lang)} {tr(GUIDE_T.minLeft)}</b> · {tr(GUIDE_T.arriveBy)} {arriveAt}
+                    </>
+                  )}
+                  {arrived && (
+                    <>
+                      {" · "}
+                      <b className="fmap-eta">{tr(MAP_T.arrived)}</b>
                     </>
                   )}
                 </small>
@@ -553,7 +743,7 @@ export function MapView() {
           onClose={() => setAr(false)}
           name={tr(dest.name)}
           distance={remainingM !== null ? fmtDist(remainingM) : ""}
-          minutes={remainingM !== null ? `${num(Math.max(1, Math.round(remainingM / WALK_M_PER_MIN)), lang)} ${tr(MAP_T.min)}` : ""}
+          minutes={minutesLeft !== null ? `${num(minutesLeft, lang)} ${tr(GUIDE_T.minLeft)}` : ""}
           turn={turn}
           northBearing={targetBearing}
           instruction={instruction}
