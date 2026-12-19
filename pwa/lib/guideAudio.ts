@@ -6,7 +6,7 @@
 export type GuideLang = "en" | "ar";
 
 const TURNS = [30, 40, 50, 60].flatMap((n) => [`soon-left-${n}`, `soon-right-${n}`]);
-const BASE = ["hello", "intro", "now-left", "now-right", "off-route", "arrived", ...TURNS];
+const BASE = ["welcome", "home", "hello", "intro", "now-left", "now-right", "off-route", "arrived", ...TURNS];
 
 export const GUIDE_CLIPS: Record<GuideLang, readonly string[]> = { en: BASE, ar: BASE };
 
