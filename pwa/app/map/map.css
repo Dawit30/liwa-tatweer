@@ -48,3 +48,30 @@ html[lang="ar"] .fmap-h { font-family: var(--ar); font-weight: 700; }
 .fmap-ar-bottom { flex-direction: column; align-items: center; text-align: center; padding: 18px 18px 40px; background: linear-gradient(transparent, rgba(0, 0, 0, .6)); }
 .fmap-ar-bottom p { font-size: 20px; font-weight: 700; }
 .fmap-ar-bottom small { font-size: 12.5px; opacity: .85; }
+
+/* ETA, tilted view, guide avatar */
+.fmap-eta { color: var(--green); font-weight: 700; }
+.fmap.tilted { background: #EBDDBF; }
+.fmap-3d { display: block; width: 100%; height: 100%; }
+.fmap-btn-txt { font-size: 13px; font-weight: 800; letter-spacing: .02em; }
+.fmap-btn.on { background: var(--olive, #2C3520); color: #fff; }
+.fmap-status.with-guide { top: 44px; bottom: auto; right: 58px; }
+
+.fguide { position: absolute; left: 8px; bottom: 6px; right: 58px; display: flex; align-items: flex-end; gap: 6px; pointer-events: none; }
+.fguide > * { pointer-events: auto; }
+.fguide-face { flex: none; filter: drop-shadow(0 4px 8px rgba(40, 35, 20, .25)); }
+.fguide-bubble { position: relative; max-width: 250px; margin-bottom: 18px; background: #fff; border-radius: 14px 14px 14px 4px; padding: 7px 10px 8px; box-shadow: 0 4px 14px rgba(40, 35, 20, .18); font-size: 13px; line-height: 1.35; color: #2C3520; }
+.fguide-head { display: flex; align-items: center; gap: 4px; margin-bottom: 2px; }
+.fguide-head b { flex: 1; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.fguide-head button { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); font-size: 17px; line-height: 1; background: var(--beige, #F3EEE4); }
+.fguide-bubble small { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); }
+.fguide-show { position: absolute; left: 8px; bottom: 8px; width: 48px; height: 48px; border-radius: 50%; background: #fff; box-shadow: 0 3px 10px rgba(40, 35, 20, .2); display: grid; place-items: center; overflow: hidden; padding-top: 4px; }
+
+.fguide-mouth { transform-box: fill-box; transform-origin: center; }
+.fguide-face.talking .fguide-mouth { animation: fguide-talk .32s ease-in-out infinite alternate; }
+@keyframes fguide-talk { 0% { transform: scale(1, .8); } 40% { transform: scale(.85, 2.6); } 100% { transform: scale(1.05, 1.5); } }
+.fguide-face.talking svg { animation: fguide-bob 1.1s ease-in-out infinite; }
+@keyframes fguide-bob { 50% { transform: translateY(-1.5px) rotate(-1deg); } }
+.fguide-eyes { transform-box: fill-box; transform-origin: center; animation: fguide-blink 4.2s infinite; }
+@keyframes fguide-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+@media (prefers-reduced-motion: reduce) { .fguide-face.talking svg, .fguide-eyes { animation: none; } }

@@ -362,3 +362,84 @@ export function pointAlong(pts: Pt[], d: number): Pt {
   }
   return pts[pts.length - 1];
 }
+
+/* ---------- route progress and turns (ETA, off-route, voice guide) ---------- */
+
+/** Where a point sits on a path: nearest segment, distance along the path there, and how far off it is. */
+export function progressOn(pts: Pt[], p: Pt): { seg: number; along: number; off: number; total: number; cum: number[] } {
+  const cum: number[] = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + distU(pts[i - 1], pts[i]));
+  let best = { seg: 0, along: 0, off: pts.length ? distU(p, pts[0]) : 0 };
+  for (let i = 1; i < pts.length; i++) {
+    const { pt, t } = project(p, pts[i - 1], pts[i]);
+    const off = distU(p, pt);
+    if (off < best.off - 1e-6) best = { seg: i - 1, along: cum[i - 1] + t * (cum[i] - cum[i - 1]), off };
+  }
+  return { ...best, total: cum[cum.length - 1] ?? 0, cum };
+}
+
+export interface Turn {
+  /** Index of the corner in the path. */
+  i: number;
+  dir: "left" | "right";
+  /** Distance along the path to the corner, in map units. */
+  at: number;
+}
+
+/** Corners of a path where the walker has to turn (30° or more). */
+export function turnsOf(pts: Pt[]): Turn[] {
+  const out: Turn[] = [];
+  let at = 0;
+  for (let i = 1; i < pts.length - 1; i++) {
+    at += distU(pts[i - 1], pts[i]);
+    const a = bearing(pts[i - 1], pts[i]);
+    const b = bearing(pts[i], pts[i + 1]);
+    const t = ((b - a + 540) % 360) - 180;
+    if (Math.abs(t) >= 30) out.push({ i, dir: t < 0 ? "left" : "right", at });
+  }
+  return out;
+}
+
+/** Voice guide copy. {n} = metres, {place} = destination, {dist}/{min} = distance and minutes. */
+export const GUIDE_T = {
+  intro: { en: "Let's go to {place}. {dist}, about {min} minutes walking.", ar: "هيا بنا إلى {place}. المسافة {dist}، حوالي {min} دقائق مشياً." },
+  soonLeft: { en: "In {n} metres, turn left.", ar: "بعد {n} متر، انعطف يساراً." },
+  soonRight: { en: "In {n} metres, turn right.", ar: "بعد {n} متر، انعطف يميناً." },
+  nowLeft: { en: "Now turn left.", ar: "الآن انعطف يساراً." },
+  nowRight: { en: "Now turn right.", ar: "الآن انعطف يميناً." },
+  arrived: { en: "You have arrived at {place}.", ar: "لقد وصلت إلى {place}." },
+  offRoute: { en: "You're off the route. Finding a new way.", ar: "لقد خرجت عن المسار. أبحث لك عن طريق جديد." },
+  hello: { en: "Hi! Pick a place and I'll guide you there.", ar: "أهلاً! اختر مكاناً وسأرشدك إليه." },
+  name: { en: "Your guide", ar: "مرشدك" },
+  mute: { en: "Mute guide", ar: "كتم صوت المرشد" },
+  unmute: { en: "Unmute guide", ar: "تشغيل صوت المرشد" },
+  hide: { en: "Hide guide", ar: "إخفاء المرشد" },
+  show: { en: "Show guide", ar: "إظهار المرشد" },
+  noVoice: { en: "No voice on this phone, showing captions", ar: "لا يوجد صوت عربي على هذا الهاتف، تظهر الترجمة النصية" },
+  minLeft: { en: "min left", ar: "د متبقية" },
+  offNotice: { en: "Off route, finding a new way…", ar: "خارج المسار، جارٍ إيجاد طريق جديد…" },
+  view3d: { en: "Tilted view", ar: "عرض مائل" },
+  view2d: { en: "Flat map", ar: "خريطة مسطحة" },
+  arriveBy: { en: "arrive", ar: "الوصول" },
+} satisfies Record<string, L>;
+
+/* ---------- 3D scenery for the tilted view (decorative, approximate) ---------- */
+
+/** Sand dunes: centre, radius, height (map units). Moreeb Dune rises north of the Grand Stand. */
+export const dunes: { at: Pt; r: number; h: number }[] = [
+  { at: [770, 140], r: 75, h: 55 },
+  { at: [640, 120], r: 45, h: 22 },
+  { at: [880, 150], r: 50, h: 26 },
+  { at: [100, 230], r: 60, h: 24 },
+  { at: [80, 120], r: 45, h: 18 },
+  { at: [470, 40], r: 40, h: 16 },
+  { at: [600, 220], r: 28, h: 10 },
+  { at: [140, 520], r: 50, h: 18 },
+  { at: [470, 520], r: 40, h: 14 },
+  { at: [990, 470], r: 45, h: 20 },
+  { at: [-60, 330], r: 70, h: 30 },
+  { at: [1080, 260], r: 80, h: 34 },
+  { at: [500, -70], r: 80, h: 32 },
+  { at: [300, 600], r: 70, h: 28 },
+  { at: [760, 600], r: 80, h: 30 },
+];
