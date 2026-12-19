@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { TalentBooking } from "./talent";
+import type { BookingStatus, TalentBooking } from "./talent";
 
 const KEY = "liwa:talent:v1";
 
@@ -43,6 +43,35 @@ export function useTalentBookings() {
     (id: string, patch: Partial<TalentBooking>) => save((list) => list.map((b) => (b.id === id ? { ...b, ...patch } : b))),
     [save],
   );
+
+  // Pull the provider's answers for bookings saved on the server. Offline or not set up: keep the local copy.
+  useEffect(() => {
+    let alive = true;
+    const sync = async () => {
+      const ids = load().map((b) => b.id);
+      if (!ids.length) return;
+      try {
+        const res = await fetch(`/api/talent/status?ids=${ids.join(",")}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { live: boolean; bookings: { id: string; status: BookingStatus }[] };
+        if (!alive) return;
+        const remote = new Map(data.bookings.map((b) => [b.id, b.status]));
+        if (data.bookings.some((b) => load().find((l) => l.id === b.id)?.status !== b.status))
+          save((list) => list.map((b) => (remote.has(b.id) ? { ...b, status: remote.get(b.id)!, synced: true } : b)));
+        else if (data.bookings.length) save((list) => list.map((b) => (remote.has(b.id) && !b.synced ? { ...b, synced: true } : b)));
+      } catch {
+        /* offline */
+      }
+    };
+    sync();
+    const t = setInterval(sync, 15000);
+    window.addEventListener("focus", sync);
+    return () => {
+      alive = false;
+      clearInterval(t);
+      window.removeEventListener("focus", sync);
+    };
+  }, [save]);
 
   return { bookings, ready, add, update };
 }

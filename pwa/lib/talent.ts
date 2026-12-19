@@ -270,6 +270,18 @@ export const TALENT_T = {
   where: { en: "Where", ar: "المكان" },
   who: { en: "Who", ar: "مع" },
   notFound: { en: "Booking not found on this device", ar: "الحجز غير موجود على هذا الجهاز" },
+  inbox: { en: "Booking requests", ar: "طلبات الحجز" },
+  inboxFor: { en: "Inbox for", ar: "صندوق طلبات" },
+  inboxEmpty: { en: "No requests yet", ar: "لا توجد طلبات بعد" },
+  inboxEmptyP: { en: "New bookings appear here. Keep this link private.", ar: "تظهر الحجوزات الجديدة هنا. احتفظ بهذا الرابط لنفسك." },
+  inboxDenied: { en: "This inbox link isn't valid", ar: "رابط الطلبات غير صالح" },
+  inboxDeniedP: { en: "Ask the LIWA team for your personal link.", ar: "اطلب رابطك الخاص من فريق ليوا." },
+  refresh: { en: "Refresh", ar: "تحديث" },
+  accept: { en: "Accept", ar: "قبول" },
+  decline: { en: "Decline", ar: "رفض" },
+  markDone: { en: "Mark as completed", ar: "تحديد كمكتمل" },
+  call: { en: "Call", ar: "اتصال" },
+  liveStatus: { en: "Live: the provider answers from their inbox.", ar: "مباشر: يرد مقدم الخدمة من صندوق طلباته." },
 } satisfies Record<string, L>;
 
 export const ROLE_LABEL: Record<TalentRole, L> = { translator: TALENT_T.translator, photographer: TALENT_T.photographer };
@@ -322,6 +334,8 @@ export interface TalentBooking {
   total: number;
   status: BookingStatus;
   rating?: number;
+  /** Saved on the server, so the provider's inbox answers it (no demo buttons). */
+  synced?: boolean;
 }
 
 export function newBookingId() {

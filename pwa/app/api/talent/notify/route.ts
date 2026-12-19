@@ -1,47 +1,77 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { esc, send } from "@/lib/telegram/api";
 import { getProvider, placeName } from "@/lib/talent";
+import { westDigits } from "@/lib/i18n";
+import { inboxUrl, talentDbReady, talentTable } from "@/lib/talentServer";
 
 /**
- * LIWA Talent demo alert. Sends a new booking request to one demo Telegram chat
- * (TALENT_NOTIFY_CHAT_ID) through the existing bot, as a plain message with no
- * buttons, so the bot's own handlers are untouched. Does nothing if the chat id
- * or bot token is not set.
+ * LIWA Talent: a visitor sent a booking request.
+ * 1. Saves it to talent_bookings (when SUPABASE_SECRET_KEY is set), so the
+ *    provider sees it in their inbox link and the visitor sees their answer.
+ * 2. Sends a plain Telegram message (no buttons, the bot's handlers are
+ *    untouched) with that inbox link to TALENT_NOTIFY_CHAT_ID, when set.
+ * Either step is skipped if its settings are missing.
  */
-export async function POST(req: Request) {
-  const chat = Number(process.env.TALENT_NOTIFY_CHAT_ID);
-  if (!chat || !process.env.TELEGRAM_BOT_TOKEN) return new Response(null, { status: 204 });
+/** Same rule as checkout (lib/store.tsx isUaeMobile), which is a client module. */
+const isUaeMobile = (s: string) => /^(?:\+971|00971|971|0)?5[024568]\d{7}$/.test(westDigits(s).replace(/[\s\-()]/g, ""));
 
-  // Signed-in visitors only (the proxy also guards this path).
+export async function POST(req: Request) {
   const supabase = await supabaseServer();
-  const { data } = await supabase.auth.getClaims();
-  if (!data?.claims?.sub) return new Response("Unauthorized", { status: 401 });
+  const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+  if (!userId) return new Response("Unauthorized", { status: 401 });
 
   const b = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
-  const p = typeof b.providerId === "string" ? getProvider(b.providerId) : undefined;
-  const str = (v: unknown, max = 40) => (typeof v === "string" ? v.slice(0, max) : "");
+  const str = (v: unknown, max = 40) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const p = getProvider(str(b.providerId));
   const id = str(b.id, 20);
-  if (!p || !/^TL-\d{4}-\d{4}$/.test(id)) return new Response("Bad booking", { status: 400 });
-
-  const hours = Math.min(12, Math.max(1, Number(b.hours) || 1));
+  const day = str(b.day, 10);
+  const time = str(b.time, 5);
+  const meetAt = str(b.meetAt);
+  const name = str(b.name, 80);
+  const phone = str(b.phone, 30);
   const note = str(b.note, 300);
-  const text = [
-    `🌴 <b>LIWA Talent · new booking request</b> (demo)`,
-    ``,
-    `<b>${esc(p.name.en)}</b> · ${p.role === "translator" ? "Translator" : "Photographer"}`,
-    `📅 ${esc(str(b.day, 10))} at ${esc(str(b.time, 5))} · ${hours} h`,
-    `📍 ${esc(placeName(str(b.meetAt)).en)}`,
-    `💵 AED ${p.pricePerHour * hours} · pay in person (test mode)`,
-    ...(note ? [`📝 ${esc(note)}`] : []),
-    ``,
-    `Ref <code>${esc(id)}</code>`,
-  ].join("\n");
+  const hours = Math.min(12, Math.max(1, Math.round(Number(b.hours)) || 1));
+  if (!p || !/^TL-\d{4}-\d{4}$/.test(id) || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}$/.test(time) || !p.meetAt.includes(meetAt))
+    return new Response("Bad booking", { status: 400 });
+  if (name.length < 2 || !isUaeMobile(phone)) return new Response("Bad contact", { status: 400 });
 
-  try {
-    await send(chat, text);
-    return new Response(null, { status: 202 });
-  } catch (err) {
-    console.error("talent alert", id, err);
-    return new Response(null, { status: 502 });
+  const total = p.pricePerHour * hours;
+  let saved = false;
+  if (talentDbReady()) {
+    const { error } = await talentTable().insert({
+      id,
+      user_id: userId,
+      provider_id: p.id,
+      day,
+      start_time: time,
+      hours,
+      meet_at: meetAt,
+      visitor_name: name,
+      visitor_phone: phone,
+      note,
+      total,
+    } as never);
+    if (error) console.error("talent booking", id, error.message);
+    saved = !error;
   }
+
+  const chat = Number(process.env.TALENT_NOTIFY_CHAT_ID);
+  if (chat && process.env.TELEGRAM_BOT_TOKEN) {
+    const text = [
+      `🌴 <b>LIWA Talent · new booking request</b>`,
+      ``,
+      `<b>${esc(p.name.en)}</b> · ${p.role === "translator" ? "Translator" : "Photographer"}`,
+      `📅 ${esc(day)} at ${esc(time)} · ${hours} h`,
+      `📍 ${esc(placeName(meetAt).en)}`,
+      `💵 AED ${total} · pay in person (test mode)`,
+      ...(note ? [`📝 ${esc(note)}`] : []),
+      ``,
+      `Ref <code>${esc(id)}</code>`,
+      ...(saved ? [``, `Accept or decline: ${esc(inboxUrl(new URL(req.url).origin, p.id))}`] : []),
+    ].join("\n");
+    await send(chat, text).catch((err) => console.error("talent alert", id, err));
+  }
+
+  return Response.json({ saved }, { status: saved ? 201 : 202 });
 }

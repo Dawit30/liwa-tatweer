@@ -90,7 +90,11 @@ export function TalentBookingView() {
             {tr(message)}
           </p>
 
-          {(b.status === "pending" || b.status === "accepted") && (
+          {b.synced && (b.status === "pending" || b.status === "accepted") && (
+            <p className="demo-note" style={{ padding: "4px 6px 0" }}>{tr(TALENT_T.liveStatus)}</p>
+          )}
+
+          {!b.synced && (b.status === "pending" || b.status === "accepted") && (
             <div style={{ padding: "12px 6px 0", display: "flex", flexDirection: "column", gap: 8 }}>
               {b.status === "pending" ? (
                 <div className="row">
@@ -163,7 +167,11 @@ export function TalentBookingView() {
             {tr(TALENT_T.openMap)}
           </Link>
           {(b.status === "pending" || b.status === "accepted") && (
-            <button className="btn ghost sm full" style={{ color: "var(--danger)", borderColor: "var(--danger)" }} onClick={() => update(b.id, { status: "cancelled" })}>
+            <button className="btn ghost sm full" style={{ color: "var(--danger)", borderColor: "var(--danger)" }} onClick={() => {
+                update(b.id, { status: "cancelled" });
+                if (b.synced)
+                  fetch("/api/talent/status", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: b.id }) }).catch(() => undefined);
+              }}>
               {tr(TALENT_T.cancel)}
             </button>
           )}
