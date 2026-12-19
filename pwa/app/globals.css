@@ -102,7 +102,7 @@ input { font: inherit; }
 .bottomnav {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   background: #fff;
   border-top: 1px solid var(--line);
   padding: 6px 6px 22px;
