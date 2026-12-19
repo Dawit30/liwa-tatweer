@@ -2,7 +2,7 @@
 
 /**
  * Tracks how many in-app pages sit behind the current one in this tab, so a
- * Back button can use history when it stays inside LIWA and a sensible parent
+ * Back button can use history when it stays inside Hayyak and a sensible parent
  * page when the visitor arrived directly (shared link, installed app start).
  */
 let depth = 0;

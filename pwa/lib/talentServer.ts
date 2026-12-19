@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
-/** LIWA Talent server helpers: the bookings table (service role) and providers' secret inbox keys. */
+/** Hayyak Talent server helpers: the bookings table (service role) and providers' secret inbox keys. */
 
 export const TALENT_STATUSES = ["pending", "accepted", "declined", "completed", "cancelled"] as const;
 export type TalentStatus = (typeof TALENT_STATUSES)[number];

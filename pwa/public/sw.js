@@ -1,4 +1,4 @@
-/* LIWA service worker: caches the app shell and pages so the app works on weak or no connection.
+/* Hayyak service worker: caches the app shell and pages so the app works on weak or no connection.
  * Registered only in production builds (components/AppShell.tsx).
  *
  * Strategy

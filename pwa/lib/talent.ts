@@ -1,6 +1,6 @@
 
 /**
- * LIWA Talent: book a local translator or photographer.
+ * Hayyak Talent: book a local translator or photographer.
  * Self-contained: sample providers, copy and the visitor's bookings live here,
  * so the feature adds no keys to the shared dictionary or the main store.
  */
@@ -275,7 +275,7 @@ export const TALENT_T = {
   inboxEmpty: { en: "No requests yet", ar: "لا توجد طلبات بعد" },
   inboxEmptyP: { en: "New bookings appear here. Keep this link private.", ar: "تظهر الحجوزات الجديدة هنا. احتفظ بهذا الرابط لنفسك." },
   inboxDenied: { en: "This inbox link isn't valid", ar: "رابط الطلبات غير صالح" },
-  inboxDeniedP: { en: "Ask the LIWA team for your personal link.", ar: "اطلب رابطك الخاص من فريق ليوا." },
+  inboxDeniedP: { en: "Ask the Hayyak team for your personal link.", ar: "اطلب رابطك الخاص من فريق حياك." },
   refresh: { en: "Refresh", ar: "تحديث" },
   accept: { en: "Accept", ar: "قبول" },
   decline: { en: "Decline", ar: "رفض" },

@@ -66,7 +66,7 @@ function downloadIcs(ref: string, title: string, place: string, start: Date, end
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//LIWA//Pickup//EN",
+    "PRODID:-//Hayyak//Pickup//EN",
     "BEGIN:VEVENT",
     `UID:${ref}@liwa`,
     `DTSTAMP:${icsDate(new Date())}`,

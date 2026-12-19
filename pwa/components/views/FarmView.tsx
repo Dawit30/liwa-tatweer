@@ -14,7 +14,7 @@ export function FarmView({ id }: { id: string }) {
 
   const share = async () => {
     const url = window.location.href;
-    const data = { title: `${farm.name.en} · LIWA`, text: `${tr(farm.name)} · ${tr(farm.speciality)}`, url };
+    const data = { title: `${farm.name.en} · Hayyak`, text: `${tr(farm.name)} · ${tr(farm.speciality)}`, url };
     try {
       if (navigator.share) {
         await navigator.share(data);

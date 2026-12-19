@@ -8,10 +8,10 @@ import { StoreProvider } from "@/lib/store";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "LIWA · Farm to camp", template: "%s · LIWA" },
-  description: "Pre-order dates, honey and greens from small Al Dhafra farms and collect them at the LIWA Pickup Hub during Liwa International Festival.",
-  applicationName: "LIWA",
-  appleWebApp: { capable: true, title: "LIWA", statusBarStyle: "default" },
+  title: { default: "Hayyak · Farm to camp", template: "%s · Hayyak" },
+  description: "Pre-order dates, honey and greens from small Al Dhafra farms and collect them at the Hayyak Pickup Hub during Liwa International Festival.",
+  applicationName: "Hayyak",
+  appleWebApp: { capable: true, title: "Hayyak", statusBarStyle: "default" },
   formatDetection: { telephone: false },
   icons: {
     icon: [

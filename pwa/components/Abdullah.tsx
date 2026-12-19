@@ -8,7 +8,7 @@ import { useStore } from "@/lib/store";
 type L = { en: string; ar: string };
 
 /**
- * Abdullah, the LIWA guide, drawn from Dawit's artwork: a closed-mouth and an open-mouth frame,
+ * Abdullah, the Hayyak guide, drawn from Dawit's artwork: a closed-mouth and an open-mouth frame,
  * stacked so the open one shows while he talks (`.talking`) or follows the audio level (`.lipsync`, `--mouth`).
  * "bust" is head and shoulders (map guide, greeters); "full" is the upper body.
  */

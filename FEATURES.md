@@ -1,4 +1,4 @@
-# LIWA: Complete Feature List
+# Hayyak: Complete Feature List
 Farm-to-camper platform for Liwa International Festival (11 Dec 2026 – 2 Jan 2027), Al Dhafra, Abu Dhabi.
 Tagline: "Discover locally. Order directly. Collect conveniently. Stay connected."
 Pitch: "The farmer never travels, never types, and is never forgotten."
@@ -21,7 +21,7 @@ Three parts working as one system:
 - Logo, EN / ع language toggle, cart icon with item-count badge
 - Hero: "Fresh from Al Dhafra's farms to your camp"; buttons "Explore local farms" and "See what's available"
 - Festival dates strip (11 Dec – 2 Jan) + "Pickup hub open daily"
-- "How LIWA works": Pre-order → Pick up at the hub → Stay connected
+- "How Hayyak works": Pre-order → Pick up at the hub → Stay connected
 - Featured farms carousel (each card shows distance from Liwa)
 - Popular products grid
 - Tagline footer
@@ -175,7 +175,7 @@ Three parts working as one system:
 ---------------------------------------------------------------------
 
 ## 4. Living Label: AR farmer on the pack [WOW]
-- Every pack carries a LIWA QR label
+- Every pack carries a Hayyak QR label
 - Visitor scans it at camp → camera opens in the browser (WebAR, no app install)
 - A small AR scene appears on the box: 3D palm-farm diorama or a stylised farmer character
 - Plays the farmer's REAL recorded voice note (with consent), with live subtitles in the visitor's language
@@ -215,7 +215,7 @@ Three parts working as one system:
 - Lower-effort options: photo + rating, or voice note
 - Video appears on the farm profile with a "Verified buyer · Rewarded review" label
 - AI subtitles the video into the farmer's language
-- Points: e.g. video 5–10 pts, voice 3 pts, photo + rating 2 pts; 30 pts = AED 15 credit on the next LIWA order
+- Points: e.g. video 5–10 pts, voice 3 pts, photo + rating 2 pts; 30 pts = AED 15 credit on the next Hayyak order
 - Rules:
   - Explicit consent checkbox before publishing; visitor can delete anytime
   - "Product only" (hands + food, no face) option; reminder not to film other people; face-blur option [ROADMAP]
@@ -252,7 +252,7 @@ Three parts working as one system:
 - Camping supplies from local sources: palm firewood, charcoal, ice
 - Farm experiences: palm farm or camel farm visits, also as gift vouchers
 - Souvenirs: QR story card on each pack, palm crafts, Sadu
-- Snapchat-style "LIWA Lens" mascot unlocked by a Snapcode (marketing/discovery stretch goal)
+- Snapchat-style "Hayyak Lens" mascot unlocked by a Snapcode (marketing/discovery stretch goal)
 
 ---------------------------------------------------------------------
 

@@ -24,7 +24,7 @@ export function WelcomeView() {
       <header className="hbar">
         <span className="logo">
           <Use id="palm" width={26} height={30} style={{ color: "var(--green)" }} />
-          LIWA
+          HAYYAK
         </span>
         <LangToggle />
       </header>

@@ -1,5 +1,5 @@
 /**
- * LIWA farmer bot. Flow: choose language → short intro → (farm name, first time only)
+ * Hayyak farmer bot. Flow: choose language → short intro → (farm name, first time only)
  * → product photo → AI listing draft → Yes / No / Edit. Nothing is published without Yes.
  * State lives in public.telegram_sessions; every write uses the service role.
  */

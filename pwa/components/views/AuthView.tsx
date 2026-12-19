@@ -82,9 +82,9 @@ export function AuthView() {
 
   const header = (
     <header className="hbar">
-      <Link href="/welcome" className="logo" aria-label="LIWA">
+      <Link href="/welcome" className="logo" aria-label="Hayyak">
         <Use id="palm" width={26} height={30} style={{ color: "var(--green)" }} />
-        LIWA
+        HAYYAK
       </Link>
       <LangToggle />
     </header>

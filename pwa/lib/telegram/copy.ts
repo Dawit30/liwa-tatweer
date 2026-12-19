@@ -1,10 +1,10 @@
 export type BotLang = "en" | "ar";
 
-export const LANG_PROMPT = "👋 Welcome to LIWA! Choose your language.\nأهلاً بك في ليوا! اختر لغتك.";
+export const LANG_PROMPT = "👋 Welcome to Hayyak! Choose your language.\nأهلاً بك في حياك! اختر لغتك.";
 
 const en = {
   intro:
-    "Welcome to <b>LIWA</b> 🌴\nSell your farm products to festival visitors in three steps:\n\n1️⃣ Send a photo of a product, or a voice note about it\n2️⃣ I write the listing for you\n3️⃣ You check it and tap <b>Yes</b> to publish\n\nNothing goes live until you say Yes. You can also update stock by voice, e.g. \"I have another 10 kg of dates\".",
+    "Welcome to <b>Hayyak</b> 🌴\nSell your farm products to festival visitors in three steps:\n\n1️⃣ Send a photo of a product, or a voice note about it\n2️⃣ I write the listing for you\n3️⃣ You check it and tap <b>Yes</b> to publish\n\nNothing goes live until you say Yes. You can also update stock by voice, e.g. \"I have another 10 kg of dates\".",
   askFarm: "First, what is your farm called?",
   farmSaved: (n: string) => `✅ Farm saved: <b>${n}</b>`,
   askPhoto: "📸 Send a photo of a product you want to list. You can add a note in the caption, like the price or how much you have.",
@@ -36,7 +36,7 @@ const en = {
   badNumber: "Please send a number, e.g. 25",
   needFirst: (f: string) => `Please add the ${f} first.`,
   publishing: "⏳ Publishing…",
-  published: (n: string) => `🎉 <b>${n}</b> is live on LIWA!`,
+  published: (n: string) => `🎉 <b>${n}</b> is live on Hayyak!`,
   publishError: "Sorry, publishing failed. Please tap Yes again in a moment.",
   discarded: "🗑 Draft discarded.",
   another: "Send another photo whenever you're ready.",
@@ -68,8 +68,8 @@ const en = {
   amount: "Amount",
   paidOnline: "Paid online (test mode)",
   payAtHub: "Visitor pays at the hub",
-  dropBy: (when: string) => `📦 Bring it to the LIWA pickup hub by <b>${when}</b>`,
-  noSlot: "📦 Bring it to the LIWA pickup hub today",
+  dropBy: (when: string) => `📦 Bring it to the Hayyak pickup hub by <b>${when}</b>`,
+  noSlot: "📦 Bring it to the Hayyak pickup hub today",
   confirmBtn: "✅ Confirm",
   rejectBtn: "❌ Can't fulfil",
   confirmed: "✅ Confirmed. The visitor has been told.",
@@ -84,7 +84,7 @@ const en = {
 
 const ar: typeof en = {
   intro:
-    "أهلاً بك في <b>ليوا</b> 🌴\nبِع منتجات مزرعتك لزوار المهرجان في ثلاث خطوات:\n\n1️⃣ أرسل صورة المنتج أو رسالة صوتية عنه\n2️⃣ أكتب لك الإعلان\n3️⃣ تراجعه وتضغط <b>نعم</b> للنشر\n\nلا يُنشر أي شيء قبل موافقتك. ويمكنك تحديث الكمية بالصوت، مثلاً \"عندي ١٠ كيلو تمر زيادة\".",
+    "أهلاً بك في <b>حياك</b> 🌴\nبِع منتجات مزرعتك لزوار المهرجان في ثلاث خطوات:\n\n1️⃣ أرسل صورة المنتج أو رسالة صوتية عنه\n2️⃣ أكتب لك الإعلان\n3️⃣ تراجعه وتضغط <b>نعم</b> للنشر\n\nلا يُنشر أي شيء قبل موافقتك. ويمكنك تحديث الكمية بالصوت، مثلاً \"عندي ١٠ كيلو تمر زيادة\".",
   askFarm: "أولاً، ما اسم مزرعتك؟",
   farmSaved: (n) => `✅ تم حفظ المزرعة: <b>${n}</b>`,
   askPhoto: "📸 أرسل صورة منتج تريد عرضه. يمكنك كتابة ملاحظة مع الصورة، مثل السعر أو الكمية المتوفرة.",
@@ -116,7 +116,7 @@ const ar: typeof en = {
   badNumber: "أرسل رقماً من فضلك، مثلاً 25",
   needFirst: (f) => `أضف ${f} أولاً من فضلك.`,
   publishing: "⏳ جارٍ النشر…",
-  published: (n) => `🎉 <b>${n}</b> متاح الآن على ليوا!`,
+  published: (n) => `🎉 <b>${n}</b> متاح الآن على حياك!`,
   publishError: "عذراً، فشل النشر. اضغط نعم مرة أخرى بعد قليل.",
   discarded: "🗑 تم حذف المسودة.",
   another: "أرسل صورة منتج آخر متى شئت.",
@@ -148,8 +148,8 @@ const ar: typeof en = {
   amount: "المبلغ",
   paidOnline: "مدفوع إلكترونياً (وضع تجريبي)",
   payAtHub: "يدفع الزائر في المركز",
-  dropBy: (when) => `📦 أوصله إلى مركز استلام ليوا قبل <b>${when}</b>`,
-  noSlot: "📦 أوصله إلى مركز استلام ليوا اليوم",
+  dropBy: (when) => `📦 أوصله إلى مركز استلام حياك قبل <b>${when}</b>`,
+  noSlot: "📦 أوصله إلى مركز استلام حياك اليوم",
   confirmBtn: "✅ تأكيد",
   rejectBtn: "❌ لا أستطيع",
   confirmed: "✅ تم التأكيد. أبلغنا الزائر.",

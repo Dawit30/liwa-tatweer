@@ -1,4 +1,4 @@
-/* LIWA Talent. Only tl-* classes, so nothing here can restyle the rest of the app. */
+/* Hayyak Talent. Only tl-* classes, so nothing here can restyle the rest of the app. */
 .tl-av { position: relative; flex: none; border-radius: 18px; display: grid; place-items: center; color: #fff; overflow: hidden; }
 .tl-av .tl-av-bg { position: absolute; inset: 0; }
 .tl-av b { position: relative; font-family: var(--serif); font-weight: normal; letter-spacing: .02em; }

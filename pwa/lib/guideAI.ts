@@ -6,7 +6,7 @@ import { CAT_LABEL, pois } from "./festivalMap";
 import { LANG_NAME, providers } from "./talent";
 
 /**
- * Abdullah, the in-app AI guide for visitors. Answers only from LIWA's own data
+ * Abdullah, the in-app AI guide for visitors. Answers only from Hayyak's own data
  * (catalogue, hub, pickup times, talent, festival map places, and the visitor's
  * own orders/cart sent by their device) and offers "take me there" links that
  * are checked against the app's real pages before they reach the visitor.
@@ -36,7 +36,7 @@ async function knowledge(state: VisitorState) {
   const links = new Set(["/", "/farms", "/checkout", "/orders", "/talent", "/talent/bookings", "/map", "/profile"]);
   const L: string[] = [];
 
-  L.push(`Festival: ${FESTIVAL.name.en}, ${FESTIVAL.dates.en}. LIWA lets visitors pre-order produce from small Al Dhafra farms and collect it at the ${hub.name.en} (${hub.area.en}, ${hub.hours.en}). Payment: pay at the hub, or online (test mode).`);
+  L.push(`Festival: ${FESTIVAL.name.en}, ${FESTIVAL.dates.en}. Hayyak lets visitors pre-order produce from small Al Dhafra farms and collect it at the ${hub.name.en} (${hub.area.en}, ${hub.hours.en}). Payment: pay at the hub, or online (test mode).`);
   L.push(`Pickup times: ${timeSlots.map((s) => `${s.day.en} ${s.time.en}`).join("; ")}.`);
 
   L.push("\nFARMS (link /farms/<id>):");
@@ -55,7 +55,7 @@ async function knowledge(state: VisitorState) {
   }
   L.push(`- Bundle "${bundle.name.en}": ${bundle.price} AED. ${bundle.description.en} (shown on the home page, link /)`);
 
-  L.push("\nLIWA TALENT, book a local translator or photographer (link /talent/<id>; list /talent; visitor's bookings /talent/bookings):");
+  L.push("\nHAYYAK TALENT, book a local translator or photographer (link /talent/<id>; list /talent; visitor's bookings /talent/bookings):");
   for (const p of providers) {
     links.add(`/talent/${p.id}`);
     L.push(`- ${p.id}: ${p.name.en}, ${p.role}, speaks ${p.languages.map((l) => LANG_NAME[l].en).join(", ")}, ${p.pricePerHour} AED/hour, rating ${p.rating}.`);
@@ -79,14 +79,14 @@ async function knowledge(state: VisitorState) {
   return { text: L.join("\n"), links };
 }
 
-const SYSTEM = (lang: Lang, data: string) => `You are Abdullah, a warm, polite Emirati guide inside LIWA, a visitor app for the Liwa festival.
+const SYSTEM = (lang: Lang, data: string) => `You are Abdullah, a warm, polite Emirati guide inside Hayyak, a visitor app for the Liwa festival.
 You help visitors find farm produce, order, check their orders and pickup, book a translator or photographer, and find places on the festival map.
 Rules:
 - Answer ONLY from the DATA below. Never invent farms, products, prices, stock, people, places, times or order details. If the data does not have it, say you don't know and offer the closest useful page.
 - Reply in ${lang === "ar" ? "Arabic (Gulf-friendly, simple)" : "English"}, spoken style, at most 2 short sentences (190 characters). No markdown, no lists, no emojis.
 - Never say organic, certified, bio or ADAFSA. Online payment is test mode.
 - Offer up to 3 actions whose href is EXACTLY one of the links in the DATA. For directions to a festival place use /map?to=<id>.
-- Farmers sell through LIWA's Telegram bot, not this app; if asked, say so briefly.
+- Farmers sell through Hayyak's Telegram bot, not this app; if asked, say so briefly.
 - You cannot place orders or bookings yourself; take the visitor to the page where they can.
 
 DATA:

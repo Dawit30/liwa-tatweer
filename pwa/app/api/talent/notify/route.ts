@@ -5,7 +5,7 @@ import { westDigits } from "@/lib/i18n";
 import { inboxUrl, talentDbReady, talentTable } from "@/lib/talentServer";
 
 /**
- * LIWA Talent: a visitor sent a booking request.
+ * Hayyak Talent: a visitor sent a booking request.
  * 1. Saves it to talent_bookings (when SUPABASE_SECRET_KEY is set), so the
  *    provider sees it in their inbox link and the visitor sees their answer.
  * 2. Sends a plain Telegram message (no buttons, the bot's handlers are
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
   const chat = Number(process.env.TALENT_NOTIFY_CHAT_ID);
   if (chat && process.env.TELEGRAM_BOT_TOKEN) {
     const text = [
-      `🌴 <b>LIWA Talent · new booking request</b>`,
+      `🌴 <b>Hayyak Talent · new booking request</b>`,
       ``,
       `<b>${esc(p.name.en)}</b> · ${p.role === "translator" ? "Translator" : "Photographer"}`,
       `📅 ${esc(day)} at ${esc(time)} · ${hours} h`,
