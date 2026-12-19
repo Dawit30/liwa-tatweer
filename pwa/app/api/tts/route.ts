@@ -33,7 +33,7 @@ const audio = (buf: ArrayBuffer) =>
 
 export async function POST(req: Request) {
   const key = process.env.ELEVENLABS_API_KEY;
-  if (!key) return new Response("TTS not configured", { status: 503 });
+  if (!key) return new Response("TTS not configured", { status: 503, headers: { "X-TTS-Error": "no-api-key" } });
 
   const body = (await req.json().catch(() => null)) as { text?: unknown; lang?: unknown } | null;
   const text = typeof body?.text === "string" ? body.text.trim() : "";
@@ -66,8 +66,11 @@ export async function POST(req: Request) {
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) {
-      console.error("tts", res.status, (await res.text()).slice(0, 200));
-      return new Response("TTS failed", { status: 502 });
+      const detail = (await res.text()).slice(0, 300);
+      // ElevenLabs puts a machine-readable reason in detail.status (e.g. a free-plan restriction); safe to expose.
+      const reason = /"status"\s*:\s*"([\w-]+)"/.exec(detail)?.[1] ?? "unknown";
+      console.error("tts", res.status, detail);
+      return new Response("TTS failed", { status: 502, headers: { "X-TTS-Error": `elevenlabs-${res.status}-${reason}` } });
     }
     const buf = await res.arrayBuffer();
     if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value!);

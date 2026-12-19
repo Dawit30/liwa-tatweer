@@ -281,7 +281,7 @@ export function MapView() {
             dist: spokenDist(remainingM),
             min: num(Math.max(1, Math.round(remainingM / WALK_M_PER_MIN)), lang),
           }),
-          { interrupt: true, server: true },
+          { interrupt: true, server: true, clip: "intro" },
         );
       else if (activePlan.kind === "reroute") say(tr(GUIDE_T.offRoute), { interrupt: true, clip: "off-route" });
     }
@@ -627,6 +627,7 @@ export function MapView() {
             speaking={voice.speaking}
             lipsync={voice.lipsync}
             faceRef={voice.faceRef}
+            onTalk={() => voice.say(tr(GUIDE_T.hello), { interrupt: true, clip: "hello" })}
             muted={muted}
             note={!voice.hasVoice && !muted && voice.caption ? tr(GUIDE_T.noVoice) : null}
             label={tr(GUIDE_T.name)}

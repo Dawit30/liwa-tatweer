@@ -59,7 +59,7 @@ html[lang="ar"] .fmap-h { font-family: var(--ar); font-weight: 700; }
 
 .fguide { position: absolute; left: 8px; bottom: 6px; right: 58px; display: flex; align-items: flex-end; gap: 6px; pointer-events: none; }
 .fguide > * { pointer-events: auto; }
-.fguide-face { flex: none; filter: drop-shadow(0 4px 8px rgba(40, 35, 20, .25)); }
+.fguide-face { flex: none; cursor: pointer; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 4px 8px rgba(40, 35, 20, .25)); }
 .fguide-bubble { position: relative; max-width: 250px; margin-bottom: 18px; background: #fff; border-radius: 14px 14px 14px 4px; padding: 7px 10px 8px; box-shadow: 0 4px 14px rgba(40, 35, 20, .18); font-size: 13px; line-height: 1.35; color: #2C3520; }
 .fguide-head { display: flex; align-items: center; gap: 4px; margin-bottom: 2px; }
 .fguide-head b { flex: 1; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }

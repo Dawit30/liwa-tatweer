@@ -3,7 +3,7 @@
 import type { Ref } from "react";
 
 /**
- * Festival guide: an illustrated Emirati man in a white kandura and ghutra with a black agal.
+ * Festival guide "Abdullah": an illustrated Emirati man in a white kandura and ghutra with a black agal.
  * Inline SVG only. The mouth moves while he speaks (in time with the audio for ElevenLabs lines);
  * captions always show beside him.
  */
@@ -13,6 +13,8 @@ export function GuideAvatar(props: {
   /** The mouth follows the audio's loudness (`--mouth` on the face) instead of the looped animation. */
   lipsync?: boolean;
   faceRef?: Ref<HTMLDivElement>;
+  /** Tap Abdullah to hear him say hello (also unlocks sound on iOS). */
+  onTalk?: () => void;
   muted: boolean;
   note: string | null;
   label: string;
@@ -24,7 +26,20 @@ export function GuideAvatar(props: {
 }) {
   return (
     <div className="fguide" aria-live="polite">
-      <div ref={props.faceRef} className={`fguide-face${props.speaking ? " talking" : ""}${props.lipsync ? " lipsync" : ""}`}>
+      <div
+        ref={props.faceRef}
+        className={`fguide-face${props.speaking ? " talking" : ""}${props.lipsync ? " lipsync" : ""}`}
+        role={props.onTalk ? "button" : undefined}
+        tabIndex={props.onTalk ? 0 : undefined}
+        aria-label={props.onTalk ? props.label : undefined}
+        onClick={props.onTalk}
+        onKeyDown={(e) => {
+          if (props.onTalk && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            props.onTalk();
+          }
+        }}
+      >
         <GuideFigure />
       </div>
       <div className="fguide-bubble" dir={props.rtl ? "rtl" : "ltr"}>
