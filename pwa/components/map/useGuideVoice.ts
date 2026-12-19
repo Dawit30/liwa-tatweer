@@ -16,11 +16,19 @@ type SayOpts = {
 /**
  * The guide's voice, in this order for each line:
  *  1. ElevenLabs: /api/tts for custom text (when `server`), else a pre-recorded clip (works offline).
- *  2. The browser's speechSynthesis in the app language, for any line without audio or if playback fails.
+ *  2. The browser's speechSynthesis in the app language, male voices only, for any line without audio or if playback fails.
  *  3. Captions only, with the mouth still moving, where the phone has no voice for the language.
  * While ElevenLabs audio plays, the mouth follows the audio's loudness (Web Audio analyser),
  * written to the `--mouth` CSS variable on the face element passed as `faceRef`.
  */
+/**
+ * The Web Speech API doesn't expose a voice's gender, so match known male voice names
+ * (iOS/macOS, Android/Chrome, Windows). Unknown voices are treated as not male.
+ */
+const MALE_NAMES =
+  /\b(male|man|daniel|fred|alex|aaron|arthur|gordon|oliver|rishi|tom|lee|reed|ralph|albert|bruce|junior|eddy|grandpa|rocko|david|mark|guy|ryan|thomas|george|james|william|christopher|eric|roger|steffan|brian|liam|maged|majed|tarik|hamed|naayf|shakir|fahed|omar|hamdan|bassel|moaz|zayd|jamal|saleh|rami|taim|abdullah)\b/i;
+const isMaleVoice = (v: SpeechSynthesisVoice) => !/female|woman/i.test(v.name) && MALE_NAMES.test(v.name);
+
 export function useGuideVoice(lang: GuideLang, muted: boolean) {
   const [caption, setCaption] = useState("");
   const [speaking, setSpeaking] = useState(false);
@@ -43,9 +51,11 @@ export function useGuideVoice(lang: GuideLang, muted: boolean) {
     const pick = () => {
       const all = window.speechSynthesis.getVoices();
       const mine = all.filter((v) => v.lang.toLowerCase().replace("_", "-").startsWith(lang));
+      // Abdullah is a man: only ever fall back to a male phone voice, otherwise captions only.
+      const male = mine.filter(isMaleVoice);
       const prefer = lang === "ar" ? ["ar-ae", "ar-sa"] : ["en-gb", "en-us"];
       voice.current =
-        prefer.map((p) => mine.find((v) => v.lang.toLowerCase().replace("_", "-") === p)).find(Boolean) ?? mine[0] ?? null;
+        prefer.map((p) => male.find((v) => v.lang.toLowerCase().replace("_", "-") === p)).find(Boolean) ?? male[0] ?? null;
     };
     pick();
     window.speechSynthesis.addEventListener("voiceschanged", pick);
@@ -252,6 +262,7 @@ export function useGuideVoice(lang: GuideLang, muted: boolean) {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ text: line.text, lang }),
+              signal: AbortSignal.timeout(4000),
             }),
           ),
         );

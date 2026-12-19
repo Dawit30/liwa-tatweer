@@ -33,7 +33,7 @@ const audio = (buf: ArrayBuffer) =>
 
 export async function POST(req: Request) {
   const key = process.env.ELEVENLABS_API_KEY;
-  if (!key) return new Response("TTS not configured", { status: 503 });
+  if (!key) return new Response("TTS not configured", { status: 503, headers: { "X-TTS-Error": "no-api-key" } });
 
   const body = (await req.json().catch(() => null)) as { text?: unknown; lang?: unknown } | null;
   const text = typeof body?.text === "string" ? body.text.trim() : "";
@@ -55,19 +55,23 @@ export async function POST(req: Request) {
 
   const voice = process.env.ELEVENLABS_VOICE_ID || DEFAULT_VOICE;
   try {
-    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_64`, {
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_128`, {
       method: "POST",
       headers: { "xi-api-key": key, "Content-Type": "application/json", Accept: "audio/mpeg" },
       body: JSON.stringify({
         text,
-        model_id: process.env.ELEVENLABS_TTS_MODEL || "eleven_flash_v2_5",
+        // Same model as the recorded clips, so live lines sound the same as the rest.
+        model_id: process.env.ELEVENLABS_TTS_MODEL || "eleven_multilingual_v2",
         language_code: lang,
       }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) {
-      console.error("tts", res.status, (await res.text()).slice(0, 200));
-      return new Response("TTS failed", { status: 502 });
+      const detail = (await res.text()).slice(0, 300);
+      // ElevenLabs puts a machine-readable reason in detail.status (e.g. a free-plan restriction); safe to expose.
+      const reason = /"status"\s*:\s*"([\w-]+)"/.exec(detail)?.[1] ?? "unknown";
+      console.error("tts", res.status, detail);
+      return new Response("TTS failed", { status: 502, headers: { "X-TTS-Error": `elevenlabs-${res.status}-${reason}` } });
     }
     const buf = await res.arrayBuffer();
     if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value!);

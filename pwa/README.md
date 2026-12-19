@@ -71,11 +71,11 @@ update public.farmers set link_token = 'demo-nakhla' where id = (select farmer_i
 
 ## Map guide voice (ElevenLabs)
 
-The guide on `/map` speaks with an ElevenLabs voice ("Khalifa Emirati", Gulf accent, English and Arabic):
+Abdullah, the guide on `/map`, speaks with an ElevenLabs voice ("Khalifa Emirati", Gulf accent, English and Arabic):
 
-- **Fixed lines** (turn left/right now, turn in 30/40/50/60 m, off route, arrived) are pre-recorded mp3s in `public/audio/{en,ar}/`, listed in `lib/guideAudio.ts` and precached by the service worker, so they play offline.
-- **Custom lines** (the intro with the place name and distance, "You have arrived at …") go through `POST /api/tts`, which calls ElevenLabs on the server with `ELEVENLABS_API_KEY` (never sent to the browser). Signed-in visitors only, 8 requests a minute per visitor and 40 overall per server instance, results cached in memory. Optional env: `ELEVENLABS_VOICE_ID`, `ELEVENLABS_TTS_MODEL` (default `eleven_flash_v2_5`).
-- Any line without audio, or any playback or API error, falls back to the phone's own voice (speechSynthesis), then to captions only.
+- **Fixed lines** (hello, intro, turn left/right now, turn in 30/40/50/60 m, off route, arrived) are pre-recorded mp3s in `public/audio/{en,ar}/`, listed in `lib/guideAudio.ts` and precached by the service worker, so they play offline.
+- **Custom lines** (the intro with the place name and distance, "You have arrived at …") go through `POST /api/tts`, which calls ElevenLabs on the server with `ELEVENLABS_API_KEY` (never sent to the browser). Signed-in visitors only, 8 requests a minute per visitor and 40 overall per server instance, results cached in memory. Optional env: `ELEVENLABS_VOICE_ID`, `ELEVENLABS_TTS_MODEL` (default `eleven_multilingual_v2`). Clips and live lines are 128 kbps / 44.1 kHz mp3.
+- Any line without audio, or any playback or API error, falls back to a male phone voice (speechSynthesis, matched by voice name), otherwise captions only. A failed `/api/tts` call returns an `X-TTS-Error` header with the ElevenLabs reason.
 - The mouth follows the audio's loudness while an ElevenLabs line plays.
 
 ## Pickup hub dashboard
