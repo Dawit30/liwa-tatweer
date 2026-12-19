@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { AbdullahGreeter } from "@/components/Abdullah";
 import { rememberRole } from "@/lib/role";
 import { useStore } from "@/lib/store";
 import { HeroScene, IconChevron, Use } from "@/components/Art";
@@ -11,6 +13,7 @@ import { HERO_PHOTO, commonsPhoto } from "@/lib/data";
 export function WelcomeView() {
   const router = useRouter();
   const { t } = useStore();
+  const [pick, setPick] = useState(false);
   const start = () => {
     rememberRole("visitor");
     router.push("/auth");
@@ -27,7 +30,16 @@ export function WelcomeView() {
       </header>
       <div className="entry-art hero-photo"><Photo src={commonsPhoto(HERO_PHOTO, 900)} alt="" fallback={<HeroScene />} /></div>
       <h1 className="entry-title">{t("welcomeTag")}</h1>
-      <div className="roles">
+      <AbdullahGreeter
+        id="welcome"
+        clip="welcome"
+        text={{
+          en: "Hi, I'm Abdullah. Welcome to Liwa! Are you visiting the festival, or are you a farmer? Pick one below.",
+          ar: "أهلاً، أنا عبدالله. مرحباً بك في ليوا! هل أنت زائر للمهرجان، أم مزارع؟ اختر من الأسفل.",
+        }}
+        onSpoken={() => setPick(true)}
+      />
+      <div className={`roles${pick ? " abd-pick" : ""}`}>
         <button className="role-card" onClick={start}>
           <span className="role-ic"><Use id="basket" width={34} height={30} /></span>
           <span className="role-txt">

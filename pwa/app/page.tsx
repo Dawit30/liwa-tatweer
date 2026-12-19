@@ -6,6 +6,7 @@ import { MAP_T } from "@/lib/festivalMap";
 import { num } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { HeroScene, IconArrow, IconCalendarStrip, IconChevron, Use } from "@/components/Art";
+import { AbdullahGreeter } from "@/components/Abdullah";
 import { CartButton, FarmCard, LangToggle, Photo, ProductCard, SampleTag } from "@/components/ui";
 
 export default function HomePage() {
@@ -25,6 +26,17 @@ export default function HomePage() {
           <CartButton />
         </div>
       </header>
+
+      <AbdullahGreeter
+        id="home"
+        clip="home"
+        text={{
+          en: "Welcome! Fresh dates, honey and more are below. Need directions? Open the map, and I'll guide you.",
+          ar: "أهلاً بك! تجد التمور الطازجة والعسل وأكثر في الأسفل. تحتاج إلى الاتجاهات؟ افتح الخريطة وسأرشدك.",
+        }}
+      >
+        <Link href="/map">{lang === "ar" ? "الخريطة" : "Map"}</Link>
+      </AbdullahGreeter>
 
       <section className="hero">
         <div className="hero-txt">

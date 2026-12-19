@@ -28,6 +28,8 @@ export async function GET() {
     "/icons/icon-512.png",
     "/icons/icon-maskable-512.png",
     "/icons/apple-touch-icon.png",
+    // Abdullah's artwork (map guide and greeters).
+    ...["bust", "full"].flatMap((v) => [`/abdullah/${v}-closed.webp`, `/abdullah/${v}-open.webp`]),
     // The map guide's ElevenLabs voice lines, so turn-by-turn audio works offline.
     ...ALL_CLIP_URLS,
   ];

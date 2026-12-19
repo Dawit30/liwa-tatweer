@@ -1,0 +1,25 @@
+/* Abdullah, the LIWA guide: two stacked frames (mouth closed / open) swapped while he talks. */
+.abd-fig { position: relative; display: inline-block; flex: none; line-height: 0; transform-origin: 50% 100%; }
+.abd-fig img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.abd-fig .abd-open { position: absolute; inset: 0; opacity: 0; }
+.talking .abd-open, .abd-fig.talking .abd-open { animation: abd-talk .34s steps(1) infinite; }
+.lipsync .abd-open, .abd-fig.lipsync .abd-open { animation: none; opacity: clamp(0, calc((var(--mouth, 0) - .18) * 20), 1); }
+.talking .abd-fig, .abd-fig.talking { animation: abd-bob 1.2s ease-in-out infinite; }
+@keyframes abd-talk { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes abd-bob { 50% { transform: translateY(-1.5px) rotate(-.6deg); } }
+@media (prefers-reduced-motion: reduce) { .talking .abd-fig, .abd-fig.talking { animation: none; } }
+
+/* Greeter card (welcome page, visitor home) */
+.abd-greet { display: flex; align-items: flex-end; gap: 10px; margin: 4px 16px 14px; }
+.abd-greet .abd-face { flex: none; width: 92px; cursor: pointer; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 4px 8px rgba(40, 35, 20, .18)); }
+.abd-bubble { position: relative; flex: 1; background: #fff; border-radius: 16px; padding: 10px 12px 10px; box-shadow: 0 3px 12px rgba(40, 35, 20, .1); margin-bottom: 14px; }
+.abd-bubble::before { content: ""; position: absolute; bottom: 14px; inset-inline-start: -7px; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 3px; }
+.abd-bubble b { display: block; font-size: 13px; color: var(--olive, #4b5a2e); margin-bottom: 2px; }
+.abd-bubble p { margin: 0; font-size: 13.5px; line-height: 1.45; }
+.abd-actions { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+.abd-actions button, .abd-actions a { font-size: 12.5px; font-weight: 700; padding: 6px 11px; border-radius: 99px; background: var(--green, #5b7a2f); color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+.abd-actions .abd-ghost { background: transparent; color: var(--muted, #777); padding: 6px 4px; }
+.abd-x { position: absolute; top: 4px; inset-inline-end: 6px; font-size: 18px; line-height: 1; color: var(--muted, #888); background: none; padding: 4px; }
+.roles.abd-pick .role-card { animation: abd-pick 1.2s ease-in-out 2; }
+@keyframes abd-pick { 50% { transform: scale(1.03); box-shadow: 0 0 0 3px rgba(91, 122, 47, .35); } }
+.entry .abd-greet { margin-inline: 20px; }
