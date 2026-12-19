@@ -1,0 +1,31 @@
+/* LIWA Talent. Only tl-* classes, so nothing here can restyle the rest of the app. */
+.tl-av { position: relative; flex: none; border-radius: 18px; display: grid; place-items: center; color: #fff; overflow: hidden; }
+.tl-av .tl-av-bg { position: absolute; inset: 0; }
+.tl-av b { position: relative; font-family: var(--serif); font-weight: normal; letter-spacing: .02em; }
+.tl-av i { position: absolute; bottom: 4px; inset-inline-end: 4px; width: 38%; height: 38%; border-radius: 50%; background: rgba(0, 0, 0, .28); display: grid; place-items: center; }
+.tl-card { display: flex; gap: 12px; align-items: center; padding: 12px 14px; color: inherit; }
+.tl-list { display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 24px; }
+.tl-name { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-card small { display: block; font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-price { font-weight: 700; font-size: 14px; color: var(--olive); }
+.tl-price small { display: inline; font-weight: 500; color: var(--muted); font-size: 12px; }
+.tl-stars { display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 700; color: var(--olive); flex: none; }
+.tl-intro { padding: 0 20px; font-size: 13.5px; line-height: 1.5; }
+.tl-selects { display: flex; gap: 8px; padding: 10px 16px 6px; }
+.tl-selects select { flex: 1; min-width: 0; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 9px 10px; font: 600 13px var(--sans); color: var(--olive); }
+.tl-head { display: flex; gap: 16px; align-items: center; padding: 6px 20px 0; }
+.tl-head h1 { font: 24px var(--serif); }
+.tl-facts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.tl-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.tl-p { font-size: 14px; line-height: 1.55; margin-top: 8px; }
+.tl-sum { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
+.tl-sum b { font-size: 18px; }
+.tl-drow { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.tl-drow:last-child { border-bottom: 0; }
+.tl-drow span:last-child { text-align: end; font-weight: 600; }
+.tl-track { grid-template-columns: repeat(3, 1fr); }
+.tl-track::before { inset-inline-start: 16.6%; inset-inline-end: 16.6%; }
+.tl-track::after { inset-inline-start: 16.6%; }
+.tl-rate { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
+.tl-rate button { padding: 4px; }
+.tl-oid { font: 700 13px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .04em; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
